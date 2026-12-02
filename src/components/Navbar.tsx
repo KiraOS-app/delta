@@ -1,0 +1,52 @@
+import { motion } from 'motion/react';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
+
+const links = [
+  { label: 'Ecosystem' },
+  { label: 'Economics', chevron: true },
+  { label: 'Developers' },
+  { label: 'Governance' },
+];
+
+export default function Navbar() {
+  return (
+    <motion.nav
+      initial={{ opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="relative w-full flex items-center justify-between px-6 md:px-10 pt-6 md:pt-8"
+    >
+      {/* Mobile logo */}
+      <span className="md:hidden text-xl tracking-tight text-[#1E2A44]">DELTA</span>
+
+      {/* Desktop spacer keeps links centered */}
+      <div className="hidden md:block w-[150px]" />
+
+      {/* Desktop links */}
+      <ul className="hidden md:flex items-center gap-10 text-[15px] text-[#5E6470]">
+        {links.map((l) => (
+          <li key={l.label}>
+            <a
+              href="#"
+              className="flex items-center gap-1 transition-colors duration-300 hover:text-[#1E2A44]"
+            >
+              {l.label}
+              {l.chevron && <ChevronRight className="w-4 h-4" />}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {/* Book Demo */}
+      <a
+        href="#"
+        className="group/btn flex items-center gap-3 rounded-full bg-[#1E3A8A] pl-5 pr-1.5 py-1.5 text-sm text-white transition-all duration-300 hover:bg-[#172E6E] hover:shadow-lg hover:shadow-[#1E3A8A]/20"
+      >
+        Book Demo
+        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 transition-transform duration-300 group-hover/btn:rotate-45">
+          <ArrowUpRight className="w-4 h-4" />
+        </span>
+      </a>
+    </motion.nav>
+  );
+}
