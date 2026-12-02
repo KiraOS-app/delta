@@ -21,7 +21,7 @@ const item = {
 
 export default function Hero() {
   return (
-    <div className="w-full h-screen flex items-center justify-center p-3 md:p-5 bg-[#f0f0f0]">
+    <div className="w-full h-[100svh] min-h-[640px] max-h-[920px] flex items-center justify-center p-3 md:p-5 bg-[#f0f0f0]">
       <section className="relative w-full max-w-[1536px] h-full rounded-[1.5rem] md:rounded-[3rem] overflow-hidden flex flex-col items-center group">
         <video
           className="absolute inset-0 w-full h-full object-cover"
