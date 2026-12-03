@@ -6,6 +6,7 @@ import StakeCard from './StakeCard';
 import VaultPanel from './VaultPanel';
 import MarketPanel, { prefetchMarket } from './MarketPanel';
 import BridgeCard from './BridgeCard';
+import TokenPage from './TokenPage';
 import { useWallet } from './useWallet';
 
 const copy: Record<'Portfolio', { title: string; body: string }> = {
@@ -13,13 +14,21 @@ const copy: Record<'Portfolio', { title: string; body: string }> = {
 };
 
 // /app (Market), /app/market, /app/swap, /app/bridge, /app/stake, /app/vault, /app/portfolio
+// /app/token/{address} opens a token chart (under the Market tab)
 const tabFromPath = (): Tab => {
   const seg = window.location.pathname.split('/')[2]?.toLowerCase();
+  if (seg === 'token') return 'Market';
   return tabs.find((t) => t.toLowerCase() === seg) ?? 'Market';
+};
+const tokenFromPath = (): string | null => {
+  const [, , seg, addr] = window.location.pathname.split('/');
+  return seg === 'token' && /^0x[0-9a-fA-F]{40}$/.test(addr ?? '') ? addr.toLowerCase() : null;
 };
 
 export default function AppPage() {
   const [tab, setTab] = useState<Tab>(tabFromPath);
+  const [token, setToken] = useState<string | null>(tokenFromPath);
+  const [preset, setPreset] = useState<{ address: string; side: 'buy' | 'sell'; n: number } | null>(null);
   const wallet = useWallet();
 
   useEffect(() => {
@@ -27,15 +36,26 @@ export default function AppPage() {
   }, []);
 
   useEffect(() => {
-    const onPop = () => setTab(tabFromPath());
+    const onPop = () => {
+      setTab(tabFromPath());
+      setToken(tokenFromPath());
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   const go = (t: Tab) => {
     setTab(t);
+    setToken(null);
     const path = `/app/${t.toLowerCase()}`;
     if (window.location.pathname !== path) window.history.pushState(null, '', path);
+  };
+
+  const openToken = (address: string) => {
+    setTab('Market');
+    setToken(address.toLowerCase());
+    window.history.pushState(null, '', `/app/token/${address.toLowerCase()}`);
+    window.scrollTo({ top: 0 });
   };
 
   return (
@@ -44,17 +64,26 @@ export default function AppPage() {
 
       <section className={`mx-auto px-3 pt-12 md:pt-20 pb-24 ${tab === 'Market' ? 'max-w-[880px]' : tab === 'Vault' ? 'max-w-[640px]' : 'max-w-[480px]'}`}>
         <motion.div
-          key={tab}
+          key={token ?? tab}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
-          {tab === 'Market' ? (
-            <MarketPanel />
+          {tab === 'Market' && token ? (
+            <TokenPage
+              address={token}
+              onBack={() => go('Market')}
+              onTrade={(side) => {
+                setPreset({ address: token, side, n: Date.now() });
+                go('Swap');
+              }}
+            />
+          ) : tab === 'Market' ? (
+            <MarketPanel onOpen={openToken} />
           ) : tab === 'Bridge' ? (
             <BridgeCard wallet={wallet} />
           ) : tab === 'Swap' ? (
-            <SwapCard wallet={wallet} />
+            <SwapCard wallet={wallet} preset={preset} />
           ) : tab === 'Stake' ? (
             <StakeCard wallet={wallet} />
           ) : tab === 'Vault' ? (

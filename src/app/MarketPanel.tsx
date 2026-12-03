@@ -114,7 +114,7 @@ function TokenIcon({ t }: { t: Token }) {
   );
 }
 
-export default function MarketPanel() {
+export default function MarketPanel({ onOpen }: { onOpen?: (address: string) => void }) {
   const [sort, setSort] = useState<Sort>('trending');
   const initial = cache.get('trending');
   const [tokens, setTokens] = useState<Token[]>(initial?.tokens ?? []);
@@ -256,7 +256,14 @@ export default function MarketPanel() {
             const chTxt = typeof ch === 'number' ? `${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%` : '—';
             const price = typeof t.priceUsd === 'number' ? fmtPrice(t.priceUsd) : '—';
             return (
-              <div key={t.address} className="contents">
+              <div
+                key={t.address}
+                className="contents [&>*]:cursor-pointer"
+                role="link"
+                tabIndex={0}
+                onClick={() => onOpen?.(t.address)}
+                onKeyDown={(e) => e.key === 'Enter' && onOpen?.(t.address)}
+              >
                 <div className="flex items-center gap-3 min-w-0 px-3 md:px-4 py-3 border-t border-[rgba(11,42,74,0.06)]">
                   <TokenIcon t={t} />
                   <div className="min-w-0">

@@ -211,7 +211,13 @@ function TokenPicker({
 }
 
 // ---------------------------------------------------------------------------
-export default function SwapCard({ wallet }: { wallet: Wallet }) {
+export default function SwapCard({
+  wallet,
+  preset,
+}: {
+  wallet: Wallet;
+  preset?: { address: string; side: 'buy' | 'sell'; n: number } | null;
+}) {
   const [pay, setPay] = useState<Tok>(USDC);
   const [recv, setRecv] = useState<Tok>(NUSD);
   const [amount, setAmount] = useState('');
@@ -225,6 +231,31 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
   const [bal, setBal] = useState<bigint | null>(null);
   const [run, setRun] = useState<{ state: 'idle' | 'working' | 'done' | 'error'; msg: string }>({ state: 'idle', msg: '' });
   const qid = useRef(0);
+
+  // Opened from a token page: preload the pair (buy = pay with its quote asset)
+  useEffect(() => {
+    if (!preset) return;
+    let alive = true;
+    fetch(`https://api.montramarkets.xyz/api/tokens/${preset.address}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j) => {
+        if (!alive) return;
+        const t = fromMontra((j.token ?? j.card ?? j) as MontraToken);
+        const q = quoteTok(t);
+        if (preset.side === 'buy') {
+          setPay(q);
+          setRecv(t);
+        } else {
+          setPay(t);
+          setRecv(q);
+        }
+        setAmount('');
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [preset]);
 
   // Which route serves this pair?
   const route = useMemo(() => {
@@ -457,7 +488,6 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
         <div className="flex items-center justify-between text-sm text-[#4A6585]">
           <span>You receive</span>
-          {route.kind === 'montra' && <span>via Montra</span>}
         </div>
         <div className="mt-3 flex items-center gap-3">
           <span className={`w-full min-w-0 text-3xl md:text-4xl truncate ${outText !== '0.00' ? 'text-[#0B2A4A]' : 'text-[#4A6585]/40'}`}>
