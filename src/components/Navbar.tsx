@@ -40,10 +40,10 @@ export default function Navbar() {
       {/* Open App */}
       <a
         href="/app"
-        className="group/btn flex items-center gap-3 rounded-full bg-[#0E6BC2] pl-5 pr-1.5 py-1.5 text-sm text-white transition-all duration-300 hover:bg-[#0A559C] hover:shadow-lg hover:shadow-[#0E6BC2]/20"
+        className="group/btn flex items-center gap-3 rounded-full bg-[#8EE8F0] pl-5 pr-1.5 py-1.5 text-sm text-[#0B2A4A] transition-all duration-300 hover:bg-[#6FDCE8] hover:shadow-lg hover:shadow-[#8EE8F0]/40"
       >
         Open App
-        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 transition-transform duration-300 group-hover/btn:rotate-45">
+        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-[#0B2A4A]/10 transition-transform duration-300 group-hover/btn:rotate-45">
           <ArrowUpRight className="w-4 h-4" />
         </span>
       </a>

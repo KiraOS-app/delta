@@ -36,7 +36,7 @@ export default function CTA() {
               className="group/btn flex items-center gap-3 rounded-full bg-white pl-6 pr-1.5 py-1.5 text-[#0B2A4A] transition-all duration-300 hover:shadow-xl hover:shadow-black/10"
             >
               Launch App
-              <span className="flex items-center justify-center w-9 h-9 rounded-full bg-[#0E6BC2] text-white transition-transform duration-300 group-hover/btn:rotate-45">
+              <span className="flex items-center justify-center w-9 h-9 rounded-full bg-[#8EE8F0] text-[#0B2A4A] transition-transform duration-300 group-hover/btn:rotate-45">
                 <ArrowUpRight className="w-4 h-4" />
               </span>
             </a>

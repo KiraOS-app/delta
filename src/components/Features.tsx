@@ -27,7 +27,7 @@ export default function Features() {
           whileHover={{ y: -3 }}
           animate={{ y: [0, -4, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          className="self-start md:self-auto inline-flex items-center gap-2 rounded-full border border-[rgba(11,42,74,0.2)] px-6 py-3 text-sm text-[#0B2A4A] transition-colors duration-300 hover:bg-[#0B2A4A] hover:text-white"
+          className="self-start md:self-auto inline-flex items-center gap-2 rounded-full border border-[rgba(11,42,74,0.2)] px-6 py-3 text-sm text-[#0B2A4A] transition-colors duration-300 hover:bg-[#8EE8F0] hover:border-[#8EE8F0]"
         >
           Start Staking
           <ArrowUpRight className="w-4 h-4" />
@@ -92,7 +92,7 @@ export default function Features() {
           </div>
           <a
             href="#"
-            className="relative self-start rounded-full border border-[#D4A64A]/60 px-5 py-2.5 text-sm text-[#E9C77E] transition-colors duration-300 hover:bg-[#D4A64A] hover:text-[#0B2A4A]"
+            className="relative self-start rounded-full border border-[#8EE8F0]/60 px-5 py-2.5 text-sm text-[#8EE8F0] transition-colors duration-300 hover:bg-[#8EE8F0] hover:text-[#0B2A4A]"
           >
             View Audits
           </a>
@@ -108,7 +108,7 @@ export default function Features() {
             <button
               type="button"
               aria-label="Explore Elysium"
-              className="flex items-center justify-center w-20 h-20 rounded-full bg-[#E3EEF8] text-[#0B2A4A] transition-all duration-500 ease-out group-hover:scale-110 hover:bg-[#0B2A4A] hover:text-white"
+              className="flex items-center justify-center w-20 h-20 rounded-full bg-[#E3EEF8] text-[#0B2A4A] transition-all duration-500 ease-out group-hover:scale-110 hover:bg-[#8EE8F0]"
             >
               <ArrowUpRight className="w-7 h-7" />
             </button>

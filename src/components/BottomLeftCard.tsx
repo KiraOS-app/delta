@@ -14,7 +14,7 @@ export default function BottomLeftCard() {
       </div>
       <a
         href="#"
-        className="rounded-full bg-white px-4 py-2 text-sm text-[#0B2A4A] shadow-sm transition-all duration-300 hover:scale-105 hover:shadow-md"
+        className="rounded-full bg-[#8EE8F0] px-4 py-2 text-sm text-[#0B2A4A] shadow-sm transition-all duration-300 hover:scale-105 hover:shadow-md"
       >
         Join Discord
       </a>

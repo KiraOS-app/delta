@@ -77,7 +77,7 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
                 key={s}
                 type="button"
                 onClick={() => setSlippage(s)}
-                className={`rounded-full px-3 py-1.5 ${slippage === s ? 'bg-[#0E6BC2] text-white' : 'text-[#0B2A4A] hover:bg-white'}`}
+                className={`rounded-full px-3 py-1.5 ${slippage === s ? 'bg-[#8EE8F0] text-[#0B2A4A]' : 'text-[#0B2A4A] hover:bg-white'}`}
               >
                 {s}%
               </button>
@@ -184,7 +184,7 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
         type="button"
         disabled={cta.disabled}
         onClick={cta.onClick}
-        className="w-full rounded-full bg-[#0E6BC2] py-4 text-white transition-colors hover:bg-[#0A559C] disabled:bg-[#EEF5FB] disabled:text-[#4A6585] disabled:cursor-not-allowed"
+        className="w-full rounded-full bg-[#8EE8F0] py-4 text-[#0B2A4A] transition-colors hover:bg-[#6FDCE8] disabled:bg-[#EEF5FB] disabled:text-[#4A6585] disabled:cursor-not-allowed"
       >
         {cta.label}
       </button>

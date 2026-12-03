@@ -43,10 +43,10 @@ export default function AppNavbar({ tab, onTab, wallet: w }: { tab: Tab; onTab: 
             <button
               type="button"
               onClick={() => setMenu((m) => !m)}
-              className="flex items-center gap-2 rounded-full bg-[#0E6BC2] pl-4 pr-1.5 py-1.5 text-sm text-white"
+              className="flex items-center gap-2 rounded-full bg-[#8EE8F0] pl-4 pr-1.5 py-1.5 text-sm text-[#0B2A4A]"
             >
               {shortAddr(w.address)}
-              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20">
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-[#0B2A4A]/10">
                 <Check className="w-4 h-4" />
               </span>
             </button>
@@ -55,10 +55,10 @@ export default function AppNavbar({ tab, onTab, wallet: w }: { tab: Tab; onTab: 
               type="button"
               onClick={w.connect}
               disabled={busy}
-              className="flex items-center gap-2 rounded-full bg-[#0E6BC2] pl-4 pr-1.5 py-1.5 text-sm text-white transition-colors hover:bg-[#0A559C] disabled:opacity-80"
+              className="flex items-center gap-2 rounded-full bg-[#8EE8F0] pl-4 pr-1.5 py-1.5 text-sm text-[#0B2A4A] transition-colors hover:bg-[#6FDCE8] disabled:opacity-80"
             >
               {w.step === 'connecting' ? 'Approve in wallet (1/2)' : w.step === 'signing' ? 'Sign to verify (2/2)' : 'Connect Wallet'}
-              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20">
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-[#0B2A4A]/10">
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wallet className="w-4 h-4" />}
               </span>
             </button>
