@@ -59,16 +59,18 @@ export default function Features() {
         {/* Card 2 — wide top right */}
         <motion.article
           {...reveal(0.1)}
-          className={`${card} md:col-span-2 min-h-[16rem] flex flex-col justify-between`}
+          className={`${card} md:col-span-2 min-h-[16rem] flex flex-col justify-between !bg-linear-to-r from-[#0E6BC2] via-[#1E8FD8] to-[#3FC6EA] hover:shadow-[0_12px_40px_rgba(63,198,234,0.3)]`}
         >
+          {/* Light shimmer, like sun on water */}
+          <div className="pointer-events-none absolute -top-24 right-1/4 w-96 h-48 rounded-full bg-white/20 blur-3xl" />
           <Activity
             strokeWidth={1}
-            className="pointer-events-none absolute -bottom-20 -right-10 w-[26rem] h-[26rem] opacity-[0.02] text-black transition-transform duration-700 ease-out group-hover:scale-105"
+            className="pointer-events-none absolute -bottom-20 -right-10 w-[26rem] h-[26rem] opacity-[0.14] text-white transition-transform duration-700 ease-out group-hover:scale-105"
           />
-          <h3 className="relative text-3xl md:text-4xl tracking-[-0.02em] text-[#0B2A4A]">
+          <h3 className="relative text-3xl md:text-4xl tracking-[-0.02em] text-white">
             Real-time Yields
           </h3>
-          <p className="relative max-w-md text-[#4A6585] leading-relaxed">
+          <p className="relative max-w-md text-white/85 leading-relaxed">
             Rewards accrue every block and stream straight to your balance — no epochs to wait
             out, no manual claims.
           </p>
@@ -77,18 +79,20 @@ export default function Features() {
         {/* Card 3 — bottom right 1 */}
         <motion.article
           {...reveal(0.2)}
-          className={`${card} min-h-[16rem] flex flex-col justify-between gap-6`}
+          className={`${card} min-h-[16rem] flex flex-col justify-between gap-6 !bg-[#0B2A4A] hover:shadow-[0_12px_40px_rgba(212,166,74,0.18)]`}
         >
-          <div>
-            <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#0B2A4A]">Bank-grade</h3>
-            <p className="mt-3 text-[#4A6585] leading-relaxed">
+          {/* Gold glow, from the coins in the key art */}
+          <div className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-[#D4A64A]/20 blur-3xl" />
+          <div className="relative">
+            <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-white">Bank-grade</h3>
+            <p className="mt-3 text-white/70 leading-relaxed">
               Smart contracts audited by independent security firms and monitored around the
               clock.
             </p>
           </div>
           <a
             href="#"
-            className="self-start rounded-full border border-[rgba(11,42,74,0.2)] px-5 py-2.5 text-sm text-[#0B2A4A] transition-colors duration-300 hover:bg-[#0B2A4A] hover:text-white"
+            className="relative self-start rounded-full border border-[#D4A64A]/60 px-5 py-2.5 text-sm text-[#E9C77E] transition-colors duration-300 hover:bg-[#D4A64A] hover:text-[#0B2A4A]"
           >
             View Audits
           </a>
