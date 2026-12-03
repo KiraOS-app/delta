@@ -52,7 +52,7 @@ export default function AdminPage() {
       })) as string;
       await waitForTx(hash);
       setMsg({ ok: true, text: 'Ownership accepted.', link: await explorerTx(99901, hash) });
-      await load();
+      load().catch(() => {}); // a busy public RPC must not hide the success message
     } catch (e: any) {
       setMsg({ ok: false, text: e?.code === 4001 ? 'Request rejected in wallet.' : e?.message ?? 'Transaction failed.' });
     } finally {

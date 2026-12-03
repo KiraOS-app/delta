@@ -14,7 +14,8 @@
 
 import { getProvider } from './useWallet';
 
-export const ELYSIUM_RPC = 'https://rpc.elysium.kinetiq.xyz';
+/** Public Elysium RPC, or a private one (e.g. Alchemy) set in VITE_ELYSIUM_RPC. */
+export const ELYSIUM_RPC: string = (import.meta as any).env?.VITE_ELYSIUM_RPC || 'https://rpc.elysium.kinetiq.xyz';
 export const ZERO = '0x0000000000000000000000000000000000000000';
 const REGISTRY = '0xf1e2fa75422f889e565f3142bdbf60b28dce2aa7';
 const API = 'https://api.montramarkets.xyz';
@@ -34,37 +35,74 @@ const word = (hex: string) => hex.replace(/^0x/, '').toLowerCase().padStart(64, 
 const uint = (v: bigint) => v.toString(16).padStart(64, '0');
 const words = (hex: string) => (hex.replace(/^0x/, '').match(/.{64}/g) ?? []) as string[];
 
-/** eth_call through the wallet when it is on Elysium, otherwise the public RPC. */
-export async function ethCall(to: string, data: string, from?: string): Promise<string> {
-  const body = { to, data, ...(from ? { from } : {}) };
-  const eth = getProvider();
-  if (eth) {
-    try {
-      const id = ((await eth.request({ method: 'eth_chainId' })) as string).toLowerCase();
-      if (id === '0x1863d') return (await eth.request({ method: 'eth_call', params: [body, 'latest'] })) as string;
-    } catch {
-      /* fall through to public RPC */
-    }
+// ---- RPC: at most 3 requests in flight, retry with backoff when rate-limited ----
+let inFlight = 0;
+const queue: (() => void)[] = [];
+async function slot<T>(fn: () => Promise<T>): Promise<T> {
+  if (inFlight >= 3) await new Promise<void>((r) => queue.push(r));
+  inFlight++;
+  try {
+    return await fn();
+  } finally {
+    inFlight--;
+    queue.shift()?.();
   }
-  const r = await fetch(ELYSIUM_RPC, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [body, 'latest'] }),
-  });
-  const j = await r.json();
-  if (j.error) throw new Error(j.error.message ?? 'eth_call failed');
-  return j.result as string;
 }
 
-async function rpc(method: string, params: unknown[]): Promise<any> {
+const isRateLimit = (e: any) => /rate limit|too many|429/i.test(String(e?.message ?? e));
+
+async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await slot(fn);
+    } catch (e) {
+      if (!isRateLimit(e) || i >= 4) throw e;
+      await new Promise((r) => setTimeout(r, 400 * 2 ** i + Math.random() * 200));
+    }
+  }
+}
+
+async function rawRpc(method: string, params: unknown[]): Promise<any> {
   const r = await fetch(ELYSIUM_RPC, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
   });
+  if (r.status === 429) throw new Error('Rate limit');
   const j = await r.json();
   if (j.error) throw new Error(j.error.message ?? `${method} failed`);
   return j.result;
+}
+
+const rpc = (method: string, params: unknown[]) => withRetry(() => rawRpc(method, params));
+
+// chain id of the connected wallet, cached briefly so reads don't ask every time
+let chainMemo: { id: string; at: number } | null = null;
+async function walletOnElysium(): Promise<boolean> {
+  const eth = getProvider();
+  if (!eth) return false;
+  if (chainMemo && Date.now() - chainMemo.at < 5000) return chainMemo.id === '0x1863d';
+  try {
+    const id = String(await eth.request({ method: 'eth_chainId' })).toLowerCase();
+    chainMemo = { id, at: Date.now() };
+    return id === '0x1863d';
+  } catch {
+    return false;
+  }
+}
+
+/** eth_call through the wallet when it is on Elysium, otherwise the RPC; retried when rate-limited. */
+export async function ethCall(to: string, data: string, from?: string): Promise<string> {
+  const body = { to, data, ...(from ? { from } : {}) };
+  if (await walletOnElysium()) {
+    try {
+      return (await withRetry(() => getProvider()!.request({ method: 'eth_call', params: [body, 'latest'] }))) as string;
+    } catch (e) {
+      if (!isRateLimit(e)) throw e;
+      /* wallet's node is rate-limited too: fall back to our RPC */
+    }
+  }
+  return (await rpc('eth_call', [body, 'latest'])) as string;
 }
 
 // ---- registry -------------------------------------------------------------
@@ -186,7 +224,7 @@ export async function waitForTx(hash: string, timeoutMs = 120_000) {
       return receipt;
     }
     if (Date.now() - started > timeoutMs) throw new Error('Transaction is taking long — check your wallet.');
-    await new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, 2000));
   }
 }
 
