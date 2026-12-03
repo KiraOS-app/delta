@@ -69,7 +69,19 @@ const sections: Section[] = [
             </div>
           ))}
         </div>
-        <P>Contract addresses will be published here at launch. Only trust addresses listed on this page.</P>
+        <div className="mt-4 space-y-2 text-sm">
+          {[
+            ['nUSD token', '0xb3F9C2Ee8387Aee6046a32F8d46770135bb85B13'],
+            ['nUSD minter (USDC ↔ nUSD)', '0xBA1EF12A530B674E42bA09df99524Ee66bD916F5'],
+            ['USDC (Elysium)', '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65'],
+          ].map(([k, v]) => (
+            <div key={k} className="rounded-2xl bg-[#EEF5FB] px-4 py-3">
+              <p className="text-xs text-[#4A6585]">{k}</p>
+              <p className="mt-1 text-[#0B2A4A] break-all font-mono text-xs sm:text-sm">{v}</p>
+            </div>
+          ))}
+        </div>
+        <P>Only trust addresses listed on this page. NRO, staking and vault contracts will be added here when they launch.</P>
       </div>
     ),
   },

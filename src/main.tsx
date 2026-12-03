@@ -9,6 +9,7 @@ import GovernancePage from './pages/GovernancePage';
 import BlogPage from './pages/BlogPage';
 import LegalPage from './pages/LegalPage';
 import NotFoundPage from './pages/NotFoundPage';
+import AdminPage from './pages/AdminPage';
 
 // iOS Safari ignores user-scalable=no; block its pinch gestures directly
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
@@ -36,7 +37,9 @@ const Page =
                   ? () => <LegalPage page="privacy" />
                   : first === 'risk'
                     ? () => <LegalPage page="risk" />
-                    : NotFoundPage;
+                    : first === 'admin'
+                      ? AdminPage
+                      : NotFoundPage;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

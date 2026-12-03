@@ -4,6 +4,7 @@ import { RATES, SWAP_FEE_BPS, SWAP_ROUTER, TOKENS } from './config';
 import { getProvider, type Wallet } from './useWallet';
 import TokenIcon from './TokenIcon';
 import { explorerTx } from './relayChains';
+import { allowance, mintData, previewMint, previewRedeem, redeemData } from './nusd';
 import {
   ZERO,
   KNTQ_ADDRESS,
@@ -26,7 +27,8 @@ import {
  * Swap
  * - Any Montra token <-> its pair (HYPE or KNTQ): live on-chain quote and a real
  *   swap through Montra's LaunchRouter on Elysium.
- * - USDC / NRO -> nUSD: NEREO route, preview until SWAP_ROUTER is set in config.
+ * - USDC <-> nUSD: NUSDMinter on Elysium (mint 1:1 / redeem 1:1, live preview from the contract).
+ * - NRO -> nUSD: preview until NRO has a price.
  */
 type Tok = {
   symbol: string;
@@ -41,7 +43,7 @@ type Tok = {
 
 const HYPE: Tok = { symbol: 'HYPE', name: 'Hyperliquid (native gas)', address: ZERO, decimals: 18 };
 const USDC: Tok = { symbol: 'USDC', name: TOKENS.USDC.name, address: TOKENS.USDC.address, decimals: 6 };
-const NUSD: Tok = { symbol: 'nUSD', name: TOKENS.nUSD.name, address: TOKENS.nUSD.address, decimals: 18, nereo: true };
+const NUSD: Tok = { symbol: 'nUSD', name: TOKENS.nUSD.name, address: TOKENS.nUSD.address, decimals: 18 };
 const NRO: Tok = { symbol: 'NRO', name: TOKENS.NRO.name, address: TOKENS.NRO.address, decimals: 18, nereo: true };
 const KNTQ: Tok = { symbol: 'KNTQ', name: 'Kinetiq', address: KNTQ_ADDRESS, decimals: 18 };
 const BASE: Tok[] = [HYPE, USDC, NUSD, NRO, KNTQ];
@@ -281,7 +283,9 @@ export default function SwapCard({
   const route = useMemo(() => {
     if (pay.quote && recv.address === pay.quote.address) return { kind: 'montra' as const, token: pay, buy: false };
     if (recv.quote && pay.address === recv.quote.address) return { kind: 'montra' as const, token: recv, buy: true };
-    if (recv.symbol === 'nUSD' && (pay.symbol === 'USDC' || pay.symbol === 'NRO')) return { kind: 'nereo' as const };
+    if (recv.symbol === 'nUSD' && pay.symbol === 'USDC') return { kind: 'nusd' as const, mint: true };
+    if (pay.symbol === 'nUSD' && recv.symbol === 'USDC') return { kind: 'nusd' as const, mint: false };
+    if (recv.symbol === 'nUSD' && pay.symbol === 'NRO') return { kind: 'nereo' as const };
     return { kind: 'none' as const };
   }, [pay, recv]);
 
@@ -333,6 +337,18 @@ export default function SwapCard({
       setQuote({ out: BigInt(0), state: 'idle' });
       return;
     }
+    if (route.kind === 'nusd') {
+      setQuote((q) => ({ ...q, state: 'loading' }));
+      const t = setTimeout(async () => {
+        try {
+          const r = route.mint ? await previewMint(units) : await previewRedeem(units);
+          if (id === qid.current) setQuote({ out: r.out, state: 'ok' });
+        } catch {
+          if (id === qid.current) setQuote({ out: BigInt(0), state: 'error', msg: 'Could not get a quote' });
+        }
+      }, 250);
+      return () => clearTimeout(t);
+    }
     if (route.kind === 'nereo') {
       const rate = RATES[pay.symbol as 'USDC' | 'NRO'];
       if (rate === null || rate === undefined) {
@@ -362,6 +378,41 @@ export default function SwapCard({
   }, [units?.toString(), route, pay.symbol, recv.decimals]);
 
   const minOut = (quote.out * BigInt(Math.round((100 - slippage) * 100))) / BigInt(10_000);
+
+  async function executeNusd() {
+    const eth = getProvider();
+    if (!eth || !units || route.kind !== 'nusd' || !wallet.address) return;
+    try {
+      const fresh = route.mint ? (await previewMint(units)).out : (await previewRedeem(units)).out;
+      const min = (fresh * BigInt(Math.round((100 - slippage) * 100))) / BigInt(10_000);
+      // USDC is pulled on mint; nUSD is burned on redeem — both need an allowance for the minter
+      if ((await allowance(pay.address, wallet.address, SWAP_ROUTER)) < units) {
+        setRun({ state: 'working', msg: `Approve ${pay.symbol} in wallet…` });
+        const h = (await eth.request({
+          method: 'eth_sendTransaction',
+          params: [{ from: wallet.address, to: pay.address, data: approveData(SWAP_ROUTER, units) }],
+        })) as string;
+        setRun({ state: 'working', msg: 'Waiting for approval…' });
+        await waitForTx(h);
+      }
+      setRun({ state: 'working', msg: `Confirm ${route.mint ? 'mint' : 'redeem'} in wallet…` });
+      const data = route.mint ? mintData(units, wallet.address, min) : redeemData(units, wallet.address, min);
+      const hash = (await eth.request({
+        method: 'eth_sendTransaction',
+        params: [{ from: wallet.address, to: SWAP_ROUTER, data }],
+      })) as string;
+      setRun({ state: 'working', msg: route.mint ? 'Minting nUSD…' : 'Redeeming USDC…' });
+      await waitForTx(hash);
+      setRun({
+        state: 'done',
+        msg: `Swapped ${amount} ${pay.symbol} for ${fromUnits(fresh, recv.decimals)} ${recv.symbol}.`,
+        link: await explorerTx(99901, hash),
+      });
+      setAmount('');
+    } catch (e: any) {
+      setRun({ state: 'error', msg: e?.code === 4001 ? 'Request rejected in wallet.' : e?.message ?? 'Swap failed.' });
+    }
+  }
 
   async function execute() {
     const eth = getProvider();
@@ -408,10 +459,10 @@ export default function SwapCard({
   else if (bal !== null && units > bal) cta = { label: `Not enough ${pay.symbol}`, disabled: true };
   else if (run.state === 'working') cta = { label: run.msg, disabled: true };
   else if (route.kind === 'none') cta = { label: 'No route for this pair', disabled: true };
-  else if (route.kind === 'nereo') cta = SWAP_ROUTER ? { label: 'Swap', disabled: false } : { label: 'nUSD swap opens at launch', disabled: true };
+  else if (route.kind === 'nereo') cta = { label: 'NRO → nUSD opens soon', disabled: true };
   else if (quote.state === 'loading') cta = { label: 'Getting quote…', disabled: true };
   else if (quote.state !== 'ok') cta = { label: quote.msg ?? 'No quote', disabled: true };
-  else cta = { label: `Swap ${pay.symbol} → ${recv.symbol}`, disabled: false, onClick: execute };
+  else cta = { label: `Swap ${pay.symbol} → ${recv.symbol}`, disabled: false, onClick: route.kind === 'nusd' ? executeNusd : execute };
 
   const Chip = ({ t, side }: { t: Tok; side: 'pay' | 'recv' }) => (
     <button

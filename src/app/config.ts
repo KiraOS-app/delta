@@ -10,7 +10,7 @@ export type TokenSymbol = 'USDC' | 'NRO' | 'nUSD';
 export const TOKENS: Record<TokenSymbol, { name: string; address: string; decimals: number }> = {
   USDC: { name: 'USD Coin (Elysium)', address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', decimals: 6 },
   NRO: { name: 'NEREO token', address: '', decimals: 18 },
-  nUSD: { name: 'NEREO USD', address: '', decimals: 18 },
+  nUSD: { name: 'NEREO USD', address: '0xb3f9c2ee8387aee6046a32f8d46770135bb85b13', decimals: 18 },
 };
 
 /** Price of 1 unit of each input token in nUSD. null = no price yet. */
@@ -21,7 +21,8 @@ export const RATES: Record<'USDC' | 'NRO', number | null> = {
 
 export const SWAP_FEE_BPS = 0; // e.g. 10 = 0.10%
 
-export const SWAP_ROUTER = ''; // swap contract address — empty = not deployed
+export const SWAP_ROUTER = '0xba1ef12a530b674e42ba09df99524ee66bd916f5'; // NUSDMinter (USDC <-> nUSD)
+export const NUSD_MINTER = SWAP_ROUTER;
 
 /**
  * Smart Vaults shown on /app/vault. Edit freely; apy/tvl stay null until
