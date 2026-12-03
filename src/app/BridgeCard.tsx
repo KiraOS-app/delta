@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, CheckCircle2, ChevronDown, Loader2 } from 'lucide-react';
-import { BRIDGE_CHAINS, ELYSIUM_USDC, NATIVE } from './config';
+import { ELYSIUM_USDC, NATIVE } from './config';
+import { useBridgeChains, type BridgeChain } from './relayChains';
 import { ELYSIUM_CHAIN_ID, type Wallet } from './useWallet';
 
 /**
@@ -13,7 +14,6 @@ const RELAY = 'https://api.relay.link';
 const ELYSIUM_ID = 99901;
 
 type Asset = 'USDC' | 'NATIVE';
-type Chain = (typeof BRIDGE_CHAINS)[number];
 
 function Select<T extends string | number>({
   label,
@@ -69,8 +69,9 @@ type Quote = {
 };
 
 export default function BridgeCard({ wallet }: { wallet: Wallet }) {
-  const [chainId, setChainId] = useState<number>(BRIDGE_CHAINS[0].id);
-  const [asset, setAsset] = useState<Asset>('USDC');
+  const chains = useBridgeChains();
+  const [chainId, setChainId] = useState<number>(999);
+  const [picked, setAsset] = useState<Asset>('USDC');
   const [amount, setAmount] = useState('');
   const [quote, setQuote] = useState<Quote | null>(null);
   const [qState, setQState] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
@@ -81,8 +82,10 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
   });
   const qid = useRef(0);
 
-  const chain = BRIDGE_CHAINS.find((c) => c.id === chainId) as Chain;
-  const decimals = asset === 'USDC' ? 6 : 18;
+  const chain: BridgeChain = chains.find((c) => c.id === chainId) ?? chains[0];
+  const hasUsdc = !!chain.usdc;
+  const asset: Asset = hasUsdc ? picked : 'NATIVE';
+  const decimals = asset === 'USDC' ? chain.usdcDecimals : chain.nativeDecimals;
   const units = toUnits(amount, decimals);
   const inSymbol = asset === 'USDC' ? 'USDC' : chain.native;
   const outSymbol = asset === 'USDC' ? 'USDC' : 'HYPE';
@@ -108,10 +111,10 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
           body: JSON.stringify({
             user: quoteUser,
             recipient: quoteUser,
-            originChainId: chainId,
+            originChainId: chain.id,
             destinationChainId: ELYSIUM_ID,
-            originCurrency: asset === 'USDC' ? chain.usdc : NATIVE,
-            destinationCurrency: asset === 'USDC' ? ELYSIUM_USDC : NATIVE,
+            originCurrency: asset === 'USDC' && chain.usdc ? chain.usdc : NATIVE,
+            destinationCurrency: asset === 'USDC' && chain.usdc ? ELYSIUM_USDC : NATIVE,
             amount: units,
             tradeType: 'EXACT_INPUT',
           }),
@@ -128,14 +131,31 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       }
     }, 450);
     return () => clearTimeout(t);
-  }, [units, chainId, asset, quoteUser, chain.usdc]);
+  }, [units, chain.id, asset, quoteUser, chain.usdc]);
 
   async function execute() {
     const eth = window.ethereum;
     if (!eth || !quote || !wallet.address) return;
     try {
       setRun({ state: 'working', msg: `Switching wallet to ${chain.name}…` });
-      await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: toHex(chainId) }] });
+      try {
+        await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: toHex(chain.id) }] });
+      } catch (e: any) {
+        // wallet doesn't know this chain yet: add it from Relay's chain data
+        if (e?.code !== 4902 || !chain.rpc) throw e;
+        await eth.request({
+          method: 'wallet_addEthereumChain',
+          params: [
+            {
+              chainId: toHex(chain.id),
+              chainName: chain.name,
+              nativeCurrency: { name: chain.native, symbol: chain.native, decimals: chain.nativeDecimals },
+              rpcUrls: [chain.rpc],
+              ...(chain.explorer ? { blockExplorerUrls: [chain.explorer] } : {}),
+            },
+          ],
+        });
+      }
 
       for (const step of quote.steps) {
         for (const item of step.items) {
@@ -209,9 +229,12 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
           <span>From</span>
           <Select
             label="Source chain"
-            value={chainId}
-            options={BRIDGE_CHAINS.map((c) => ({ value: c.id as number, label: c.name }))}
-            onChange={setChainId}
+            value={chain.id}
+            options={chains.map((c) => ({ value: c.id, label: c.name }))}
+            onChange={(id) => {
+              setChainId(id);
+              const next = chains.find((c) => c.id === id);
+            }}
           />
         </div>
         <div className="mt-4 flex items-center gap-3">
@@ -230,7 +253,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
             label="Token"
             value={asset}
             options={[
-              { value: 'USDC' as Asset, label: 'USDC' },
+              ...(hasUsdc ? [{ value: 'USDC' as Asset, label: 'USDC' }] : []),
               { value: 'NATIVE' as Asset, label: chain.native },
             ]}
             onChange={setAsset}
