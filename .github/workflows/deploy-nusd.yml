@@ -1,0 +1,42 @@
+name: deploy nUSD (Elysium)
+
+# Run by hand from GitHub (works from a phone): Actions → "deploy nUSD (Elysium)" → Run workflow.
+# Needs the repository secret DEPLOYER_PRIVATE_KEY: a FRESH wallet holding only a little HYPE for gas.
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: "Final owner address (your main wallet or Safe multisig)"
+        required: true
+      fee_recipient:
+        description: "Fee recipient (blank = owner)"
+        required: false
+        default: ""
+      mint_cap:
+        description: "Max nUSD supply, whole units (0 = no cap)"
+        required: false
+        default: "10000"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Install libraries
+        run: forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.1.0 --no-git
+      - name: Test
+        run: forge test
+      - name: Deploy
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          OWNER: ${{ inputs.owner }}
+          FEE_RECIPIENT: ${{ inputs.fee_recipient != '' && inputs.fee_recipient || inputs.owner }}
+          MINT_CAP: ${{ inputs.mint_cap }}
+        run: |
+          forge script script/Deploy.s.sol --rpc-url https://rpc.elysium.kinetiq.xyz --broadcast --private-key "$PRIVATE_KEY" 2>&1 | tee deploy.log
+          echo '### nUSD deployed' >> "$GITHUB_STEP_SUMMARY"
+          grep -E "nUSD|NUSDMinter|USDC|owner" deploy.log | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
