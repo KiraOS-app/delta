@@ -2,21 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { STAKING, TOKENS } from './config';
 import type { Wallet } from './useWallet';
+import TokenIcon from './TokenIcon';
 
 type StakeToken = 'nUSD' | 'NRO';
 const OPTIONS: StakeToken[] = ['nUSD', 'NRO'];
 
-function TokenBadge({ symbol }: { symbol: StakeToken }) {
-  return (
-    <span
-      className={`flex items-center justify-center w-7 h-7 rounded-full text-[10px] text-white ${
-        symbol === 'NRO' ? 'bg-[#D4A64A]' : 'bg-linear-to-br from-[#0E6BC2] to-[#3FC6EA]'
-      }`}
-    >
-      {symbol === 'nUSD' ? 'n$' : 'N'}
-    </span>
-  );
-}
 
 export default function StakeCard({ wallet }: { wallet: Wallet }) {
   const [mode, setMode] = useState<'Stake' | 'Unstake'>('Stake');
@@ -89,7 +79,7 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
               onClick={() => setPick((p) => !p)}
               className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm hover:shadow"
             >
-              <TokenBadge symbol={token} />
+              <TokenIcon symbol={token} />
               {token}
               <ChevronDown className="w-4 h-4 text-[#4A6585]" />
             </button>
@@ -105,7 +95,7 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
                       }}
                       className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-[#EEF5FB]"
                     >
-                      <TokenBadge symbol={t} />
+                      <TokenIcon symbol={t} />
                       <span className="flex-1">
                         <span className="block text-sm text-[#0B2A4A]">{t}</span>
                         <span className="block text-xs text-[#4A6585]">{TOKENS[t].name}</span>

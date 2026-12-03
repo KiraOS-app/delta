@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Check, ChevronDown, Settings2 } from 'lucide-react';
 import { RATES, SWAP_FEE_BPS, SWAP_ROUTER, TOKENS } from './config';
 import type { Wallet } from './useWallet';
+import TokenIcon from './TokenIcon';
 
 type FromToken = 'USDC' | 'NRO';
 const FROM: FromToken[] = ['USDC', 'NRO'];
@@ -10,15 +11,6 @@ const SLIPPAGES = [0.1, 0.5, 1];
 const fmt = (n: number) =>
   n.toLocaleString('en-US', { maximumFractionDigits: n < 1 ? 6 : 4 });
 
-function TokenBadge({ symbol }: { symbol: string }) {
-  const color =
-    symbol === 'USDC' ? 'bg-[#2775CA]' : symbol === 'NRO' ? 'bg-[#D4A64A]' : 'bg-linear-to-br from-[#0E6BC2] to-[#3FC6EA]';
-  return (
-    <span className={`flex items-center justify-center w-7 h-7 rounded-full text-[10px] text-white ${color}`}>
-      {symbol === 'nUSD' ? 'n$' : symbol === 'USDC' ? '$' : 'N'}
-    </span>
-  );
-}
 
 export default function SwapCard({ wallet }: { wallet: Wallet }) {
   const [from, setFrom] = useState<FromToken>('USDC');
@@ -110,7 +102,7 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
               onClick={() => setPick((p) => !p)}
               className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm hover:shadow"
             >
-              <TokenBadge symbol={from} />
+              <TokenIcon symbol={from} />
               {from}
               <ChevronDown className="w-4 h-4 text-[#4A6585]" />
             </button>
@@ -126,7 +118,7 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
                       }}
                       className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-[#EEF5FB]"
                     >
-                      <TokenBadge symbol={t} />
+                      <TokenIcon symbol={t} />
                       <span className="flex-1">
                         <span className="block text-sm text-[#0B2A4A]">{t}</span>
                         <span className="block text-xs text-[#4A6585]">{TOKENS[t].name}</span>
@@ -158,7 +150,7 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
             {out !== null ? fmt(out) : '0.00'}
           </span>
           <span className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm">
-            <TokenBadge symbol="nUSD" />
+            <TokenIcon symbol="nUSD" />
             nUSD
           </span>
         </div>
