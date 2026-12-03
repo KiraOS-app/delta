@@ -230,3 +230,41 @@ export function fromUnits(n: bigint, decimals: number, maxFrac = 6): string {
   const f = s.slice(s.length - decimals).slice(0, maxFrac).replace(/0+$/, '');
   return Number(i).toLocaleString('en-US') + (f ? '.' + f : '');
 }
+
+// ---- quote-asset USD prices (HYPE, KNTQ, …) from Montra /api/config --------
+export const KNTQ_ADDRESS = '0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0';
+const PRICE_KEY = 'nereo-quote-prices-v1';
+let priceMemo: { at: number; map: Record<string, number> } | null = null;
+let pricePending: Promise<Record<string, number>> | null = null;
+
+export function getQuotePrices(): Promise<Record<string, number>> {
+  if (!priceMemo) {
+    try {
+      const s = sessionStorage.getItem(PRICE_KEY);
+      if (s) priceMemo = JSON.parse(s);
+    } catch {
+      /* ignore */
+    }
+  }
+  if (priceMemo && Date.now() - priceMemo.at < 5 * 60_000) return Promise.resolve(priceMemo.map);
+  if (pricePending) return pricePending;
+  pricePending = fetch(`${API}/api/config`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((j) => {
+      const map: Record<string, number> = {};
+      for (const q of j?.quotes ?? []) {
+        if (q?.address && typeof q.usd === 'number') map[String(q.address).toLowerCase()] = q.usd;
+      }
+      priceMemo = { at: Date.now(), map };
+      try {
+        sessionStorage.setItem(PRICE_KEY, JSON.stringify(priceMemo));
+      } catch {
+        /* ignore */
+      }
+      return map;
+    })
+    .finally(() => {
+      pricePending = null;
+    });
+  return pricePending;
+}

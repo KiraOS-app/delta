@@ -5,6 +5,8 @@ import type { Wallet } from './useWallet';
 import TokenIcon from './TokenIcon';
 import {
   ZERO,
+  KNTQ_ADDRESS,
+  getQuotePrices,
   approveData,
   balanceOf,
   buildSwapTx,
@@ -40,7 +42,9 @@ const HYPE: Tok = { symbol: 'HYPE', name: 'Hyperliquid (native gas)', address: Z
 const USDC: Tok = { symbol: 'USDC', name: TOKENS.USDC.name, address: TOKENS.USDC.address, decimals: 6 };
 const NUSD: Tok = { symbol: 'nUSD', name: TOKENS.nUSD.name, address: TOKENS.nUSD.address, decimals: 18, nereo: true };
 const NRO: Tok = { symbol: 'NRO', name: TOKENS.NRO.name, address: TOKENS.NRO.address, decimals: 18, nereo: true };
-const BASE: Tok[] = [HYPE, USDC, NUSD, NRO];
+const KNTQ: Tok = { symbol: 'KNTQ', name: 'Kinetiq', address: KNTQ_ADDRESS, decimals: 18 };
+const BASE: Tok[] = [HYPE, USDC, NUSD, NRO, KNTQ];
+const USDC_USD = 1; // USDC is priced at $1; nUSD follows USDC
 
 const SLIPPAGES = [0.5, 1, 3, 5];
 
@@ -81,6 +85,21 @@ function TokenPicker({
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [prices, setPrices] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (!open) return;
+    getQuotePrices()
+      .then(setPrices)
+      .catch(() => {});
+  }, [open]);
+
+  // HYPE / KNTQ from Montra's quote prices; USDC $1; nUSD follows USDC
+  const priceOf = (t: Tok): number | null | undefined => {
+    if (t.symbol === 'USDC' || t.symbol === 'nUSD') return USDC_USD;
+    if (!t.quote && prices[t.address] !== undefined) return prices[t.address];
+    return t.priceUsd;
+  };
 
   useEffect(() => {
     if (!open || list.length) return;
@@ -135,9 +154,11 @@ function TokenPicker({
             {t.quote ? ` · ${t.quote.symbol} pair` : ''}
           </span>
         </span>
-        {typeof t.priceUsd === 'number' && (
+        {typeof priceOf(t) === 'number' && (
           <span className="text-sm text-[#4A6585] whitespace-nowrap">
-            ${t.priceUsd < 1 ? t.priceUsd.toPrecision(3) : t.priceUsd.toFixed(2)}
+            ${(priceOf(t) as number) < 1 && t.symbol !== 'USDC' && t.symbol !== 'nUSD'
+              ? (priceOf(t) as number).toPrecision(3)
+              : (priceOf(t) as number).toFixed(2)}
           </span>
         )}
       </button>
