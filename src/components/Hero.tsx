@@ -56,8 +56,8 @@ export default function Hero() {
               variants={item}
               className="mt-6 max-w-xl text-base md:text-lg leading-relaxed text-[#5E6470]/90"
             >
-              Access Smart Vaults, stake DELTA, and keep your capital in motion — liquid,
-              composable yield that flows wherever your strategy goes.
+              Swap USDC to dUSD on Elysium, stake it in Smart Vaults, and keep your capital
+              in motion — stable yield that flows wherever your strategy goes.
             </motion.p>
           </motion.div>
         </div>

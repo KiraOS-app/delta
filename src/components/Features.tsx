@@ -49,8 +49,8 @@ export default function Features() {
             Unlock the liquidity of your staked assets
           </h3>
           <p className="relative max-w-sm text-[#5E6470] leading-relaxed">
-            Receive a liquid receipt token the moment you stake. Trade it, lend it, or deploy it
-            across protocols while your underlying position keeps earning.
+            Swap USDC into dUSD, stake it, and your position keeps earning — without locking
+            your capital away.
           </p>
         </motion.article>
 
@@ -97,17 +97,17 @@ export default function Features() {
           {...reveal(0.3)}
           className={`${card} min-h-[16rem] flex flex-col justify-between`}
         >
-          <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#1E2A44]">Cross-Chain</h3>
+          <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#1E2A44]">Elysium Native</h3>
           <div className="flex flex-1 items-center justify-center py-6">
             <button
               type="button"
-              aria-label="Explore cross-chain"
+              aria-label="Explore Elysium"
               className="flex items-center justify-center w-20 h-20 rounded-full bg-[#ECECEC] text-[#1E2A44] transition-all duration-500 ease-out group-hover:scale-110 hover:bg-[#1E2A44] hover:text-white"
             >
               <ArrowUpRight className="w-7 h-7" />
             </button>
           </div>
-          <p className="text-sm text-[#5E6470]">Move liquidity across chains in one step.</p>
+          <p className="text-sm text-[#5E6470]">USDC in, dUSD staked — one flow on Elysium.</p>
         </motion.article>
       </div>
     </section>
