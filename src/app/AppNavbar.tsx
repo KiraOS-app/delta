@@ -16,7 +16,7 @@ export default function AppNavbar({ tab, onTab, wallet: w }: { tab: Tab; onTab: 
       <nav className="mx-auto max-w-[1536px] flex items-center justify-between gap-3 rounded-full bg-white/80 backdrop-blur-xl border border-[rgba(11,42,74,0.06)] pl-5 pr-2 py-2 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
         <a href="/" className="flex items-center gap-2 text-[#0B2A4A]" aria-label="Back to home">
           <ArrowLeft className="w-4 h-4 text-[#4A6585]" />
-          <Logo markClass="bg-[#0E6BC2]" size="w-6 h-6" />
+          <Logo markClass="bg-[#8EE8F0]" size="w-6 h-6" />
         </a>
 
         <ul className="hidden sm:flex items-center gap-1 rounded-full bg-[#EEF5FB] p-1">

@@ -11,7 +11,7 @@ export default function Footer() {
     <footer className="w-full max-w-[1536px] mx-auto px-6 md:px-10 mt-6 md:mt-12">
       <div className="border-t border-[rgba(11,42,74,0.1)] py-12 md:py-16 flex flex-col md:flex-row justify-between gap-12">
         <div className="max-w-xs">
-          <Logo markClass="bg-[#0E6BC2]" size="w-8 h-8" />
+          <Logo markClass="bg-[#8EE8F0]" size="w-8 h-8" />
           <p className="mt-4 text-sm leading-relaxed text-[#4A6585]">
             Stablecoin staking on Elysium — swap USDC to rUSD, stake it, and keep your
             capital flowing.
