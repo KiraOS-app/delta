@@ -3,6 +3,8 @@ import { Check, ChevronDown } from 'lucide-react';
 import { STAKING, TOKENS } from './config';
 import type { Wallet } from './useWallet';
 import TokenIcon from './TokenIcon';
+import { useVault } from './useVault';
+import { fmt18, to18 } from './vault';
 
 type StakeToken = 'nUSD' | 'NRO';
 const OPTIONS: StakeToken[] = ['nUSD', 'NRO'];
@@ -24,9 +26,14 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
   }, []);
 
   const pool = STAKING[token];
-  const value = Number(amount);
-  const valid = amount !== '' && Number.isFinite(value) && value > 0;
-  const yearly = valid && pool.apr !== null ? (value * pool.apr) / 100 : null;
+  const v = useVault(STAKING.nUSD.address, wallet);
+  const live = token === 'nUSD' && !!pool.address;
+  const units = to18(amount);
+  const valid = !!units && units > BigInt(0);
+  const apy = live ? v.stats?.apy ?? null : null;
+  const yearly = valid && apy !== null ? (Number(amount) * apy) / 100 : null;
+  const max = mode === 'Stake' ? v.pos?.wallet : v.pos?.assets;
+  const working = v.run.state === 'working';
 
   const connected = wallet.step === 'verified' && !!wallet.address;
   const busy = wallet.step === 'connecting' || wallet.step === 'signing';
@@ -34,9 +41,20 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
   let cta: { label: string; disabled: boolean; onClick?: () => void };
   if (!connected) cta = { label: busy ? 'Verify in wallet…' : 'Connect Wallet', disabled: busy, onClick: wallet.connect };
   else if (wallet.wrongChain) cta = { label: 'Switch to Elysium', disabled: false, onClick: wallet.switchToElysium };
+  else if (!live) cta = { label: token === 'NRO' ? 'NRO staking opens with the NRO token' : 'Staking opens at launch', disabled: true };
+  else if (working) cta = { label: v.run.msg ?? 'Working…', disabled: true };
   else if (!valid) cta = { label: 'Enter an amount', disabled: true };
-  else if (!pool.address) cta = { label: 'Staking opens at launch', disabled: true };
-  else cta = { label: `${mode} ${token}`, disabled: false };
+  else if (max !== undefined && units! > max) cta = { label: `Not enough ${mode === 'Stake' ? 'nUSD' : 'staked nUSD'}`, disabled: true };
+  else if (mode === 'Stake' && v.stats?.paused) cta = { label: 'Deposits paused', disabled: true };
+  else
+    cta = {
+      label: `${mode} nUSD`,
+      disabled: false,
+      onClick: async () => {
+        const ok = mode === 'Stake' ? await v.deposit(units!) : await v.withdraw(units!);
+        if (ok) setAmount('');
+      },
+    };
 
   return (
     <div className="rounded-[2rem] bg-white p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
@@ -59,7 +77,14 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
         <div className="flex items-center justify-between text-sm text-[#4A6585]">
           <span>{mode === 'Stake' ? 'You stake' : 'You unstake'}</span>
-          <span>{mode === 'Stake' ? 'Wallet' : 'Staked'}: —</span>
+          <button
+            type="button"
+            disabled={!live || max === undefined}
+            onClick={() => max !== undefined && setAmount(fmt18(max, 18).replace(/,/g, '').replace(/\.?0+$/, ''))}
+            className="hover:text-[#0B2A4A] disabled:hover:text-[#4A6585]"
+          >
+            {mode === 'Stake' ? 'Wallet' : 'Staked'}: {live && max !== undefined ? fmt18(max) : '—'}
+          </button>
         </div>
         <div className="mt-3 flex items-center gap-3">
           <input
@@ -112,8 +137,8 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
 
       <dl className="px-4 py-4 space-y-2 text-sm">
         <div className="flex justify-between">
-          <dt className="text-[#4A6585]">APR</dt>
-          <dd className="text-[#0B2A4A]">{pool.apr !== null ? `${pool.apr.toFixed(2)}%` : 'Not available yet'}</dd>
+          <dt className="text-[#4A6585]">APY</dt>
+          <dd className="text-[#0B2A4A]">{apy !== null ? `${apy.toFixed(2)}%` : live ? 'No rewards streaming yet' : 'Not available yet'}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-[#4A6585]">Rewards paid in</dt>
@@ -132,8 +157,8 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
           </div>
         )}
         <div className="flex justify-between">
-          <dt className="text-[#4A6585]">Pending rewards</dt>
-          <dd className="text-[#0B2A4A]">—</dd>
+          <dt className="text-[#4A6585]">Your stake</dt>
+          <dd className="text-[#0B2A4A]">{live && v.pos ? `${fmt18(v.pos.assets, 4)} nUSD` : '—'}</dd>
         </div>
       </dl>
 
@@ -145,6 +170,15 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
       >
         {cta.label}
       </button>
+      {live && (v.run.state === 'error' || v.run.state === 'done') && (
+        <p className={`px-4 pt-3 text-sm ${v.run.state === 'error' ? 'text-rose-600' : 'text-emerald-700'}`}>{v.run.msg}</p>
+      )}
+      {live && (
+        <p className="px-4 pt-3 pb-1 text-xs text-[#4A6585] leading-relaxed">
+          Staked nUSD earns only from nUSD rewards the treasury streams into the vault over 7 days. Your
+          stake grows as they vest; rewards are included when you unstake.
+        </p>
+      )}
     </div>
   );
 }

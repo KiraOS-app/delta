@@ -25,17 +25,22 @@ export const SWAP_ROUTER = '0xba1ef12a530b674e42ba09df99524ee66bd916f5'; // NUSD
 export const NUSD_MINTER = SWAP_ROUTER;
 
 /**
- * Smart Vaults shown on /app/vault. Edit freely; apy/tvl stay null until
- * real numbers exist, and Deposit stays disabled while address is empty.
+ * nUSD vaults (NereoVault, ERC-4626) on Elysium. Fill the addresses after the
+ * "deploy nUSD vaults" workflow. APY and TVL are read on-chain: APY comes only
+ * from nUSD rewards actually streaming into the vault, so it shows "—" until
+ * the treasury adds rewards. While address is empty, deposits stay disabled.
  */
+export const CORE_VAULT = '';
+export const BOOST_VAULT = '';
+
 export type Vault = {
-  id: string;
+  id: 'core' | 'boost';
   name: string;
+  symbol: string;
   asset: 'nUSD';
   description: string;
   risk: 'Low' | 'Medium' | 'High';
-  apy: number | null; // percent
-  tvl: number | null; // in nUSD
+  lockDays: number;
   address: string;
 };
 
@@ -43,35 +48,30 @@ export const VAULTS: Vault[] = [
   {
     id: 'core',
     name: 'nUSD Core Vault',
+    symbol: 'snUSD',
     asset: 'nUSD',
-    description: 'The base vault. Deposit nUSD and earn NEREO staking yield, withdraw any time.',
+    description: 'Deposit nUSD, earn the nUSD rewards streamed into the vault, withdraw any time.',
     risk: 'Low',
-    apy: 3.71, // matches Aave V3 USDC supply rate (Dec 2026)
-    tvl: null,
-    address: '',
+    lockDays: 0,
+    address: CORE_VAULT,
   },
   {
     id: 'boost',
     name: 'nUSD Boost Vault',
+    symbol: 'bnUSD',
     asset: 'nUSD',
-    description: 'For longer holders: deposits stay in for a set period in exchange for a higher share of yield.',
+    description: 'Deposits stay in for 30 days after your last deposit, in exchange for a bigger share of rewards.',
     risk: 'Medium',
-    apy: 3.71, // matches Aave V3 USDC supply rate (Dec 2026)
-    tvl: null,
-    address: '',
+    lockDays: 30,
+    address: BOOST_VAULT,
   },
 ];
 
-/**
- * Staking pools on /app/stake. apr stays null until real numbers exist;
- * Stake/Unstake stay disabled while address is empty.
- */
-export const STAKING: Record<'nUSD' | 'NRO', { address: string; apr: number | null; reward: string; lockDays: number }> = {
-  nUSD: { address: '', apr: 3.71, reward: 'nUSD', lockDays: 0 }, // set to match Aave V3 USDC supply rate (Dec 2026)
-  NRO: { address: '', apr: null, reward: 'NRO', lockDays: 0 },
+/** Staking on /app/stake. Staking nUSD = depositing into the Core Vault. NRO opens with the NRO token. */
+export const STAKING: Record<'nUSD' | 'NRO', { address: string; reward: string; lockDays: number }> = {
+  nUSD: { address: CORE_VAULT, reward: 'nUSD', lockDays: 0 },
+  NRO: { address: '', reward: 'NRO', lockDays: 0 },
 };
-
-
 
 /**
  * Bridge into Elysium through Relay (https://relay.link). Chain ids and USDC

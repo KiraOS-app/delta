@@ -140,8 +140,12 @@ contract NereoVaultTest is Test {
         vm.startPrank(alice);
         uint256 s = boost.deposit(100e18, alice);
         assertEq(boost.maxRedeem(alice), 0);
-        vm.expectRevert(abi.encodeWithSelector(NereoVault.Locked.selector, block.timestamp + 30 days));
+        // maxRedeem is 0 while locked, so ERC-4626's own check fires first...
+        vm.expectRevert();
         boost.redeem(s, alice, alice);
+        // ...and our Locked guard backs it up for 0-share redemptions too.
+        vm.expectRevert(abi.encodeWithSelector(NereoVault.Locked.selector, block.timestamp + 30 days));
+        boost.redeem(0, alice, alice);
 
         vm.warp(block.timestamp + 30 days);
         assertEq(boost.maxRedeem(alice), s);

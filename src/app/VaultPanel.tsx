@@ -3,9 +3,8 @@ import { motion } from 'motion/react';
 import { Layers, ShieldCheck } from 'lucide-react';
 import { VAULTS, type Vault } from './config';
 import type { Wallet } from './useWallet';
-
-const fmtUsd = (n: number) =>
-  n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : n.toFixed(2);
+import { useVault } from './useVault';
+import { fmt18, to18 } from './vault';
 
 const riskColor: Record<Vault['risk'], string> = {
   Low: 'bg-emerald-50 text-emerald-700',
@@ -15,16 +14,34 @@ const riskColor: Record<Vault['risk'], string> = {
 
 function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
   const [amount, setAmount] = useState('');
+  const [mode, setMode] = useState<'Deposit' | 'Withdraw'>('Deposit');
+  const vault = useVault(v.address, wallet);
+  const { stats, pos } = vault;
   const connected = wallet.step === 'verified' && !!wallet.address;
   const busy = wallet.step === 'connecting' || wallet.step === 'signing';
-  const valid = Number(amount) > 0;
+  const units = to18(amount);
+  const valid = !!units && units > BigInt(0);
+  const max = mode === 'Deposit' ? pos?.wallet : pos?.assets;
+  const unlockDate = pos && vault.locked ? new Date(pos.unlocksAt * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null;
 
   let cta: { label: string; disabled: boolean; onClick?: () => void };
   if (!connected) cta = { label: busy ? 'Verify in wallet…' : 'Connect Wallet', disabled: busy, onClick: wallet.connect };
   else if (wallet.wrongChain) cta = { label: 'Switch to Elysium', disabled: false, onClick: wallet.switchToElysium };
   else if (!v.address) cta = { label: 'Opens at launch', disabled: true };
+  else if (vault.run.state === 'working') cta = { label: vault.run.msg ?? 'Working…', disabled: true };
+  else if (mode === 'Withdraw' && unlockDate) cta = { label: `Locked until ${unlockDate}`, disabled: true };
   else if (!valid) cta = { label: 'Enter an amount', disabled: true };
-  else cta = { label: 'Deposit nUSD', disabled: false };
+  else if (max !== undefined && units! > max) cta = { label: 'Not enough nUSD', disabled: true };
+  else if (mode === 'Deposit' && stats?.paused) cta = { label: 'Deposits paused', disabled: true };
+  else
+    cta = {
+      label: `${mode} nUSD`,
+      disabled: false,
+      onClick: async () => {
+        const ok = mode === 'Deposit' ? await vault.deposit(units!) : await vault.withdraw(units!);
+        if (ok) setAmount('');
+      },
+    };
 
   return (
     <motion.article
@@ -50,9 +67,9 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
 
       <dl className="mt-6 grid grid-cols-3 gap-2">
         {[
-          ['APY', v.apy !== null ? `${v.apy.toFixed(2)}%` : '—'],
-          ['TVL', v.tvl !== null ? `${fmtUsd(v.tvl)} nUSD` : '—'],
-          ['Your deposit', '—'],
+          ['APY', stats?.apy != null ? `${stats.apy.toFixed(2)}%` : '—'],
+          ['TVL', stats ? `${fmt18(stats.tvl)}` : '—'],
+          ['Your deposit', pos ? fmt18(pos.assets) : '—'],
         ].map(([k, val]) => (
           <div key={k} className="rounded-2xl bg-[#EEF5FB] px-3 py-3">
             <dt className="text-xs text-[#4A6585]">{k}</dt>
@@ -61,7 +78,30 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
         ))}
       </dl>
 
-      <div className="mt-6 flex flex-col sm:flex-row gap-2">
+      <div className="mt-6 flex items-center justify-between text-sm">
+        <div className="flex rounded-full bg-[#EEF5FB] p-1">
+          {(['Deposit', 'Withdraw'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMode(m)}
+              className={`rounded-full px-4 py-1.5 ${mode === m ? 'bg-white text-[#0B2A4A] shadow-sm' : 'text-[#4A6585]'}`}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          disabled={max === undefined}
+          onClick={() => max !== undefined && setAmount(fmt18(max, 18).replace(/,/g, '').replace(/\.?0+$/, ''))}
+          className="text-[#4A6585] hover:text-[#0B2A4A]"
+        >
+          {mode === 'Deposit' ? 'Wallet' : 'Deposited'}: {max !== undefined ? fmt18(max) : '—'}
+        </button>
+      </div>
+
+      <div className="mt-3 flex flex-col sm:flex-row gap-2">
         <div className="flex flex-1 items-center rounded-full bg-[#EEF5FB] pl-5 pr-2">
           <input
             inputMode="decimal"
@@ -71,7 +111,7 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
               const val = e.target.value.replace(',', '.');
               if (/^\d*\.?\d*$/.test(val)) setAmount(val);
             }}
-            aria-label={`Amount of nUSD to deposit into ${v.name}`}
+            aria-label={`Amount of nUSD to ${mode.toLowerCase()}`}
             className="w-full min-w-0 bg-transparent py-3 text-[#0B2A4A] outline-none placeholder:text-[#4A6585]/40"
           />
           <span className="text-sm text-[#4A6585]">nUSD</span>
@@ -85,6 +125,14 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
           {cta.label}
         </button>
       </div>
+      {(vault.run.state === 'error' || vault.run.state === 'done') && (
+        <p className={`mt-3 text-sm ${vault.run.state === 'error' ? 'text-rose-600' : 'text-emerald-700'}`}>{vault.run.msg}</p>
+      )}
+      {v.lockDays > 0 && (
+        <p className="mt-3 text-xs text-[#4A6585]">
+          Each deposit restarts your {v.lockDays}-day lock. {v.symbol} shares can't be transferred.
+        </p>
+      )}
     </motion.article>
   );
 }
@@ -97,7 +145,9 @@ export default function VaultPanel({ wallet }: { wallet: Wallet }) {
         <p className="mt-2 text-[#4A6585]">Put nUSD to work. Pick a vault, deposit, and earn on Elysium.</p>
         <p className="mt-3 inline-flex items-center gap-2 text-sm text-[#4A6585]">
           <ShieldCheck className="w-4 h-4 text-[#0E6BC2]" />
-          Vaults are not live yet — TVL and deposits appear once contracts launch.
+          {VAULTS.some((v) => v.address)
+            ? 'APY counts only nUSD rewards streaming into each vault right now. Withdrawals can never be paused.'
+            : 'Vaults are not live yet — TVL and deposits appear once contracts launch.'}
         </p>
       </div>
       {VAULTS.map((v, i) => (

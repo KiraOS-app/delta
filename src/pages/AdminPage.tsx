@@ -5,13 +5,15 @@ import WalletPicker from '../app/WalletPicker';
 import { getProvider, shortAddr, useWallet } from '../app/useWallet';
 import { waitForTx, fromUnits } from '../app/montra';
 import { NUSD_ADDRESS, acceptOwnershipData, nusdStats, ownerOf } from '../app/nusd';
-import { NUSD_MINTER } from '../app/config';
+import { NUSD_MINTER, VAULTS } from '../app/config';
+import VaultAdmin from './VaultAdmin';
 import { explorerTx } from '../app/relayChains';
 
 /** /admin — owner tools for the nUSD contracts (read-only for everyone else). */
 const CONTRACTS = [
   { name: 'nUSD token', address: NUSD_ADDRESS },
   { name: 'NUSDMinter', address: NUSD_MINTER },
+  ...VAULTS.filter((v) => v.address).map((v) => ({ name: v.name, address: v.address })),
 ];
 
 type Own = { owner: string; pending: string };
@@ -61,7 +63,7 @@ export default function AdminPage() {
   }
 
   return (
-    <SimplePage label="Admin" title="nUSD contracts" intro="Ownership and status of the nUSD contracts on Elysium. Actions need the owner wallet.">
+    <SimplePage label="Admin" title="nUSD contracts" intro="Ownership and status of the nUSD contracts and vaults on Elysium. Actions need the owner wallet.">
       <Card>
         {wallet.step === 'verified' && wallet.address ? (
           <p className="text-sm text-[#4A6585]">
@@ -155,6 +157,10 @@ export default function AdminPage() {
           ))}
         </dl>
       </Card>
+      <VaultAdmin
+        wallet={wallet}
+        owners={Object.fromEntries(Object.entries(own).map(([k, o]) => [k.toLowerCase(), o.owner]))}
+      />
       <WalletPicker wallet={wallet} />
     </SimplePage>
   );
