@@ -8,7 +8,7 @@
 export type TokenSymbol = 'USDC' | 'NRO' | 'nUSD';
 
 export const TOKENS: Record<TokenSymbol, { name: string; address: string; decimals: number }> = {
-  USDC: { name: 'USD Coin (Elysium)', address: '', decimals: 6 },
+  USDC: { name: 'USD Coin (Elysium)', address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', decimals: 6 },
   NRO: { name: 'NEREO token', address: '', decimals: 18 },
   nUSD: { name: 'NEREO USD', address: '', decimals: 18 },
 };
@@ -70,17 +70,18 @@ export const STAKING: Record<'nUSD' | 'NRO', { address: string; apr: number | nu
   NRO: { address: '', apr: null, reward: 'NRO', lockDays: 0 },
 };
 
-/** Tokens listed on /app/market. coingeckoId = live price; price = fixed/manual; neither = "—". */
-export const MARKET: { symbol: string; name: string; coingeckoId?: string; price?: number }[] = [
-  { symbol: 'NRO', name: 'NEREO token' },
-  { symbol: 'nUSD', name: 'NEREO USD' },
-  { symbol: 'USDC', name: 'USD Coin', coingeckoId: 'usd-coin' },
-  { symbol: 'HYPE', name: 'Hyperliquid (Elysium gas)', coingeckoId: 'hyperliquid' },
-];
 
-/** Bridge into Elysium. Empty address = preview only. */
-export const BRIDGE = {
-  address: '',
-  chains: ['HyperEVM', 'Ethereum', 'Arbitrum', 'Base'] as const,
-  tokens: ['USDC', 'HYPE'] as const,
-};
+
+/**
+ * Bridge into Elysium through Relay (https://relay.link). Chain ids and USDC
+ * addresses come from Relay's chains API (api.relay.link/chains).
+ */
+export const ELYSIUM_USDC = '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65';
+export const NATIVE = '0x0000000000000000000000000000000000000000';
+
+export const BRIDGE_CHAINS = [
+  { id: 999, name: 'HyperEVM', native: 'HYPE', usdc: '0xb88339cb7199b77e23db6e890353e22632ba630f' },
+  { id: 1, name: 'Ethereum', native: 'ETH', usdc: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48' },
+  { id: 42161, name: 'Arbitrum', native: 'ETH', usdc: '0xaf88d065e77c8cc2239327c5edb3a432268e5831' },
+  { id: 8453, name: 'Base', native: 'ETH', usdc: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913' },
+] as const;

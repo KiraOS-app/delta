@@ -1,22 +1,46 @@
-import { useState } from 'react';
-import { ArrowDown, ChevronDown } from 'lucide-react';
-import { BRIDGE } from './config';
-import type { Wallet } from './useWallet';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUpRight, CheckCircle2, ChevronDown, Loader2 } from 'lucide-react';
+import { BRIDGE_CHAINS, ELYSIUM_USDC, NATIVE } from './config';
+import { ELYSIUM_CHAIN_ID, type Wallet } from './useWallet';
 
-type Chain = (typeof BRIDGE.chains)[number];
-type Token = (typeof BRIDGE.tokens)[number];
+/**
+ * Bridge to Elysium with Relay (https://relay.link).
+ * 1. POST api.relay.link/quote for a live quote
+ * 2. run each transaction step in the user's wallet (approve if needed, then deposit)
+ * 3. poll Relay's status endpoint until the funds arrive on Elysium
+ */
+const RELAY = 'https://api.relay.link';
+const ELYSIUM_ID = 99901;
 
-function Select<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly T[]; onChange: (v: T) => void }) {
+type Asset = 'USDC' | 'NATIVE';
+type Chain = (typeof BRIDGE_CHAINS)[number];
+
+function Select<T extends string | number>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
   return (
     <span className="relative inline-flex">
       <select
         aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
+        value={String(value)}
+        onChange={(e) => {
+          const hit = options.find((o) => String(o.value) === e.target.value);
+          if (hit) onChange(hit.value);
+        }}
         className="appearance-none rounded-full bg-white pl-4 pr-9 py-2 text-[#0B2A4A] shadow-sm outline-none cursor-pointer"
       >
         {options.map((o) => (
-          <option key={o}>{o}</option>
+          <option key={String(o.value)} value={String(o.value)}>
+            {o.label}
+          </option>
         ))}
       </select>
       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#4A6585]" />
@@ -24,32 +48,175 @@ function Select<T extends string>({ label, value, options, onChange }: { label: 
   );
 }
 
-export default function BridgeCard({ wallet }: { wallet: Wallet }) {
-  const [from, setFrom] = useState<Chain>(BRIDGE.chains[0]);
-  const [token, setToken] = useState<Token>('USDC');
-  const [amount, setAmount] = useState('');
+/** "12.5" with 6 decimals -> "12500000" (no floating point) */
+function toUnits(v: string, decimals: number): string | null {
+  if (!/^\d*\.?\d*$/.test(v) || v === '' || v === '.') return null;
+  const [i, f = ''] = v.split('.');
+  const units = BigInt((i || '0') + f.padEnd(decimals, '0').slice(0, decimals));
+  return units > BigInt(0) ? units.toString() : null;
+}
 
-  const valid = Number(amount) > 0;
+const toHex = (v: string | number | undefined) =>
+  v === undefined || v === null || v === '' ? undefined : `0x${BigInt(v).toString(16)}`;
+
+type Quote = {
+  steps: { id: string; kind: string; action?: string; items: { status: string; data: any; check?: { endpoint: string } }[] }[];
+  details?: {
+    currencyOut?: { amountFormatted?: string; amountUsd?: string };
+    timeEstimate?: number;
+  };
+  fees?: Record<string, { amountUsd?: string } | undefined>;
+};
+
+export default function BridgeCard({ wallet }: { wallet: Wallet }) {
+  const [chainId, setChainId] = useState<number>(BRIDGE_CHAINS[0].id);
+  const [asset, setAsset] = useState<Asset>('USDC');
+  const [amount, setAmount] = useState('');
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [qState, setQState] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
+  const [qError, setQError] = useState('');
+  const [run, setRun] = useState<{ state: 'idle' | 'working' | 'done' | 'error'; msg: string }>({
+    state: 'idle',
+    msg: '',
+  });
+  const qid = useRef(0);
+
+  const chain = BRIDGE_CHAINS.find((c) => c.id === chainId) as Chain;
+  const decimals = asset === 'USDC' ? 6 : 18;
+  const units = toUnits(amount, decimals);
+  const inSymbol = asset === 'USDC' ? 'USDC' : chain.native;
+  const outSymbol = asset === 'USDC' ? 'USDC' : 'HYPE';
   const connected = wallet.step === 'verified' && !!wallet.address;
   const busy = wallet.step === 'connecting' || wallet.step === 'signing';
+  // Relay needs an address to quote; before connecting, quote for a placeholder
+  const quoteUser = wallet.address ?? '0x000000000000000000000000000000000000dEaD';
+
+  // Live quote (debounced)
+  useEffect(() => {
+    setQuote(null);
+    if (!units) {
+      setQState('idle');
+      return;
+    }
+    const id = ++qid.current;
+    setQState('loading');
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`${RELAY}/quote`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            user: quoteUser,
+            recipient: quoteUser,
+            originChainId: chainId,
+            destinationChainId: ELYSIUM_ID,
+            originCurrency: asset === 'USDC' ? chain.usdc : NATIVE,
+            destinationCurrency: asset === 'USDC' ? ELYSIUM_USDC : NATIVE,
+            amount: units,
+            tradeType: 'EXACT_INPUT',
+          }),
+        });
+        const j = await r.json();
+        if (id !== qid.current) return;
+        if (!r.ok) throw new Error(j?.message ?? 'No route');
+        setQuote(j);
+        setQState('ok');
+      } catch (e: any) {
+        if (id !== qid.current) return;
+        setQError(e?.message ?? 'No route');
+        setQState('error');
+      }
+    }, 450);
+    return () => clearTimeout(t);
+  }, [units, chainId, asset, quoteUser, chain.usdc]);
+
+  async function execute() {
+    const eth = window.ethereum;
+    if (!eth || !quote || !wallet.address) return;
+    try {
+      setRun({ state: 'working', msg: `Switching wallet to ${chain.name}…` });
+      await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: toHex(chainId) }] });
+
+      for (const step of quote.steps) {
+        for (const item of step.items) {
+          if (item.status === 'complete') continue;
+          if (step.kind !== 'transaction') {
+            throw new Error('This route needs a signature step. Finish it on relay.link.');
+          }
+          const d = item.data;
+          setRun({ state: 'working', msg: step.id === 'approve' ? 'Approve in wallet…' : 'Confirm in wallet…' });
+          await eth.request({
+            method: 'eth_sendTransaction',
+            params: [
+              {
+                from: d.from ?? wallet.address,
+                to: d.to,
+                data: d.data,
+                value: toHex(d.value) ?? '0x0',
+                ...(d.gas ? { gas: toHex(d.gas) } : {}),
+                ...(d.maxFeePerGas ? { maxFeePerGas: toHex(d.maxFeePerGas) } : {}),
+                ...(d.maxPriorityFeePerGas ? { maxPriorityFeePerGas: toHex(d.maxPriorityFeePerGas) } : {}),
+              },
+            ],
+          });
+
+          if (item.check?.endpoint) {
+            setRun({ state: 'working', msg: step.id === 'approve' ? 'Waiting for approval…' : 'Bridging to Elysium…' });
+            const started = Date.now();
+            for (;;) {
+              await new Promise((r) => setTimeout(r, 3000));
+              const s = await fetch(`${RELAY}${item.check.endpoint}`)
+                .then((r) => r.json())
+                .catch(() => ({}));
+              if (s.status === 'success') break;
+              if (s.status === 'failure' || s.status === 'refund') throw new Error(`Relay reported ${s.status}.`);
+              if (Date.now() - started > 10 * 60_000) throw new Error('Still pending — check the status on relay.link.');
+            }
+          }
+        }
+      }
+      setRun({
+        state: 'done',
+        msg: `${quote.details?.currencyOut?.amountFormatted ?? ''} ${outSymbol} arrived on Elysium.`,
+      });
+      setAmount('');
+      eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ELYSIUM_CHAIN_ID }] }).catch(() => {});
+    } catch (e: any) {
+      setRun({ state: 'error', msg: e?.code === 4001 ? 'Request rejected in wallet.' : e?.message ?? 'Bridge failed.' });
+    }
+  }
+
+  const relayLink = `https://relay.link/bridge/elysium?fromChainId=${chainId}${asset === 'USDC' ? '&currency=usdc' : ''}${
+    amount ? `&amount=${amount}` : ''
+  }`;
 
   let cta: { label: string; disabled: boolean; onClick?: () => void };
   if (!connected) cta = { label: busy ? 'Verify in wallet…' : 'Connect Wallet', disabled: busy, onClick: wallet.connect };
-  else if (!valid) cta = { label: 'Enter an amount', disabled: true };
-  else if (!BRIDGE.address) cta = { label: 'Bridge opens at launch', disabled: true };
-  else cta = { label: `Bridge ${token} to Elysium`, disabled: false };
+  else if (!units) cta = { label: 'Enter an amount', disabled: true };
+  else if (run.state === 'working') cta = { label: run.msg, disabled: true };
+  else if (qState === 'loading') cta = { label: 'Getting quote…', disabled: true };
+  else if (qState === 'error' || !quote) cta = { label: 'No route for this amount', disabled: true };
+  else cta = { label: `Bridge ${inSymbol} to Elysium`, disabled: false, onClick: execute };
+
+  const out = quote?.details?.currencyOut;
+  const feeUsd = ['relayer', 'gas'].reduce((a, k) => a + Number(quote?.fees?.[k]?.amountUsd ?? 0), 0);
 
   return (
     <div className="rounded-[2rem] bg-white p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
       <div className="px-4 pt-3 pb-4">
         <h1 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">Bridge to Elysium</h1>
-        <p className="mt-1 text-sm text-[#4A6585]">Bring USDC or HYPE onto Elysium to use NEREO.</p>
+        <p className="mt-1 text-sm text-[#4A6585]">Powered by Relay. Bring USDC or gas (HYPE) onto Elysium.</p>
       </div>
 
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
         <div className="flex items-center justify-between gap-3 text-sm text-[#4A6585]">
           <span>From</span>
-          <Select label="Source chain" value={from} options={BRIDGE.chains} onChange={setFrom} />
+          <Select
+            label="Source chain"
+            value={chainId}
+            options={BRIDGE_CHAINS.map((c) => ({ value: c.id as number, label: c.name }))}
+            onChange={setChainId}
+          />
         </div>
         <div className="mt-4 flex items-center gap-3">
           <input
@@ -60,10 +227,18 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
               const v = e.target.value.replace(',', '.');
               if (/^\d*\.?\d*$/.test(v)) setAmount(v);
             }}
-            aria-label={`Amount of ${token}`}
+            aria-label={`Amount of ${inSymbol}`}
             className="w-full min-w-0 bg-transparent text-3xl md:text-4xl text-[#0B2A4A] outline-none placeholder:text-[#4A6585]/40"
           />
-          <Select label="Token" value={token} options={BRIDGE.tokens} onChange={setToken} />
+          <Select
+            label="Token"
+            value={asset}
+            options={[
+              { value: 'USDC' as Asset, label: 'USDC' },
+              { value: 'NATIVE' as Asset, label: chain.native },
+            ]}
+            onChange={setAsset}
+          />
         </div>
       </div>
 
@@ -78,27 +253,36 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
           <span>To</span>
           <span className="rounded-full bg-white px-4 py-2 text-[#0B2A4A] shadow-sm">Elysium</span>
         </div>
-        <div className="mt-4 flex items-center justify-between">
-          <span className={`text-3xl md:text-4xl ${valid ? 'text-[#0B2A4A]' : 'text-[#4A6585]/40'}`}>
-            {valid ? Number(amount).toLocaleString('en-US', { maximumFractionDigits: 6 }) : '0.00'}
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <span className={`text-3xl md:text-4xl truncate ${out?.amountFormatted ? 'text-[#0B2A4A]' : 'text-[#4A6585]/40'}`}>
+            {qState === 'loading' ? (
+              <Loader2 className="w-7 h-7 animate-spin text-[#4A6585]" />
+            ) : out?.amountFormatted ? (
+              Number(out.amountFormatted).toLocaleString('en-US', { maximumFractionDigits: 6 })
+            ) : (
+              '0.00'
+            )}
           </span>
-          <span className="text-[#0B2A4A]">{token}</span>
+          <span className="text-[#0B2A4A]">{outSymbol}</span>
         </div>
       </div>
 
       <dl className="px-4 py-4 space-y-2 text-sm">
-        <div className="flex justify-between">
+        <div className="flex justify-between gap-4">
           <dt className="text-[#4A6585]">Route</dt>
-          <dd className="text-[#0B2A4A]">{from} → Elysium</dd>
+          <dd className="text-[#0B2A4A] text-right">{chain.name} → Elysium via Relay</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-[#4A6585]">Bridge fee</dt>
-          <dd className="text-[#0B2A4A]">Shown at launch</dd>
+          <dt className="text-[#4A6585]">Fees</dt>
+          <dd className="text-[#0B2A4A]">{quote ? `≈ $${feeUsd.toFixed(2)}` : '—'}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-[#4A6585]">Est. time</dt>
-          <dd className="text-[#0B2A4A]">Shown at launch</dd>
+          <dd className="text-[#0B2A4A]">
+            {typeof quote?.details?.timeEstimate === 'number' ? `~${Math.max(1, Math.round(quote.details.timeEstimate))}s` : '—'}
+          </dd>
         </div>
+        {qState === 'error' && <p className="pt-1 text-rose-600">{qError}</p>}
       </dl>
 
       <button
@@ -107,8 +291,31 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
         onClick={cta.onClick}
         className="w-full rounded-full bg-[#8EE8F0] py-4 text-[#0B2A4A] transition-colors hover:bg-[#6FDCE8] disabled:bg-[#EEF5FB] disabled:text-[#4A6585] disabled:cursor-not-allowed"
       >
-        {cta.label}
+        {run.state === 'working' ? (
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            {run.msg}
+          </span>
+        ) : (
+          cta.label
+        )}
       </button>
+
+      {run.state === 'done' && (
+        <p className="mt-3 flex items-center justify-center gap-2 text-sm text-emerald-700">
+          <CheckCircle2 className="w-4 h-4" /> {run.msg}
+        </p>
+      )}
+      {run.state === 'error' && <p className="mt-3 text-center text-sm text-rose-600">{run.msg}</p>}
+
+      <a
+        href={relayLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 mb-1 flex items-center justify-center gap-1 text-xs text-[#4A6585] hover:text-[#0B2A4A]"
+      >
+        Open this route on relay.link <ArrowUpRight className="w-3.5 h-3.5" />
+      </a>
     </div>
   );
 }
