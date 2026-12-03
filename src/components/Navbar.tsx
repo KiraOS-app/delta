@@ -3,10 +3,10 @@ import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import Logo from './Logo';
 
 const links = [
-  { label: 'Ecosystem' },
-  { label: 'Economics', chevron: true },
-  { label: 'Developers' },
-  { label: 'Governance' },
+  { label: 'Ecosystem', href: '/ecosystem' },
+  { label: 'Economics', href: '/economics', chevron: true },
+  { label: 'Developers', href: '/sdk' },
+  { label: 'Governance', href: '/governance' },
 ];
 
 export default function Navbar() {
@@ -27,7 +27,7 @@ export default function Navbar() {
         {links.map((l) => (
           <li key={l.label}>
             <a
-              href="#"
+              href={l.href}
               className="flex items-center gap-1 transition-colors duration-300 hover:text-white"
             >
               {l.label}
