@@ -104,9 +104,9 @@ export default function VaultAdmin({ wallet, owners }: { wallet: Wallet; owners:
   const me = wallet.address?.toLowerCase();
   return (
     <Card>
-      <h2 className="text-xl text-[#0B2A4A]">Vaults</h2>
+      <h2 className="text-xl text-[#0B2A4A]">Old vaults</h2>
       <p className="mt-1 text-sm text-[#4A6585]">
-        Rewards are nUSD you send in; each top-up vests over 7 days and sets the APY shown in the app.
+        Retired: hidden from the app, still withdrawable. Keep new deposits paused.
       </p>
       <ul className="mt-4 space-y-3">
         {live.map((v) => (

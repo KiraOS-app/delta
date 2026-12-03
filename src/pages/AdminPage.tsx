@@ -5,7 +5,8 @@ import WalletPicker from '../app/WalletPicker';
 import { getProvider, shortAddr, useWallet } from '../app/useWallet';
 import { waitForTx, fromUnits } from '../app/montra';
 import { NUSD_ADDRESS, acceptOwnershipData, nusdStats, ownerOf } from '../app/nusd';
-import { NUSD_MINTER, VAULTS } from '../app/config';
+import { NUSD_MINTER, TERM_STAKE, VAULTS } from '../app/config';
+import TermStakeAdmin from './TermStakeAdmin';
 import VaultAdmin from './VaultAdmin';
 import { explorerTx } from '../app/relayChains';
 
@@ -13,7 +14,8 @@ import { explorerTx } from '../app/relayChains';
 const CONTRACTS = [
   { name: 'nUSD token', address: NUSD_ADDRESS },
   { name: 'NUSDMinter', address: NUSD_MINTER },
-  ...VAULTS.filter((v) => v.address).map((v) => ({ name: v.name, address: v.address })),
+  ...(TERM_STAKE ? [{ name: 'Fixed-rate staking', address: TERM_STAKE }] : []),
+  ...VAULTS.filter((v) => v.address).map((v) => ({ name: `${v.name} (old)`, address: v.address })),
 ];
 
 type Own = { owner: string; pending: string };
@@ -157,6 +159,7 @@ export default function AdminPage() {
           ))}
         </dl>
       </Card>
+      <TermStakeAdmin wallet={wallet} isOwner={!!me && own[TERM_STAKE]?.owner === me} />
       <VaultAdmin
         wallet={wallet}
         owners={Object.fromEntries(Object.entries(own).map(([k, o]) => [k.toLowerCase(), o.owner]))}

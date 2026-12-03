@@ -67,11 +67,11 @@ export const VAULTS: Vault[] = [
   },
 ];
 
-/** Staking on /app/stake. Staking nUSD = depositing into the Core Vault. NRO opens with the NRO token. */
-export const STAKING: Record<'nUSD' | 'NRO', { address: string; reward: string; lockDays: number }> = {
-  nUSD: { address: CORE_VAULT, reward: 'nUSD', lockDays: 0 },
-  NRO: { address: '', reward: 'NRO', lockDays: 0 },
-};
+/**
+ * Fixed-rate nUSD staking (NereoTermStake): 7 days 3.70%, 30 days 5.50%, read on-chain.
+ * Used by /app/stake and /app/vault. The two vaults above are retired: withdraw-only.
+ */
+export const TERM_STAKE = '';
 
 /**
  * Bridge into Elysium through Relay (https://relay.link). Chain ids and USDC
