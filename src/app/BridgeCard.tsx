@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, CheckCircle2, ChevronDown, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowDown, CheckCircle2, ChevronDown, Loader2, Search, X } from 'lucide-react';
+import TokenIcon from './TokenIcon';
 import { NATIVE } from './config';
-import { explorerTx, useBridgeChains, type BridgeChain } from './relayChains';
+import { chainIcon, explorerTx, useBridgeChains, type BridgeChain } from './relayChains';
 import { ELYSIUM_CHAIN_ID, getProvider, type Wallet } from './useWallet';
 
 /**
@@ -16,38 +17,78 @@ const DEFAULT_FROM = 999; // HyperEVM
 
 type Asset = 'USDC' | 'NATIVE';
 
-function Select<T extends string | number>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (v: T) => void;
-}) {
+type Item = { key: string; label: string; sub?: string; icon: ReactNode };
+
+/** Bottom sheet picker, same look as the Swap token picker. */
+function PickerSheet({ title, items, onPick, onClose, search = true }: { title: string; items: Item[]; onPick: (key: string) => void; onClose: () => void; search?: boolean }) {
+  const [q, setQ] = useState('');
+  const low = q.trim().toLowerCase();
+  const shown = low ? items.filter((i) => i.label.toLowerCase().includes(low) || (i.sub ?? '').toLowerCase().includes(low)) : items;
   return (
-    <span className="relative inline-flex shrink-0">
-      <select
-        aria-label={label}
-        value={String(value)}
-        onChange={(e) => {
-          const hit = options.find((o) => String(o.value) === e.target.value);
-          if (hit) onChange(hit.value);
-        }}
-        className="appearance-none rounded-full bg-white pl-4 pr-9 py-2 text-[#0B2A4A] shadow-sm outline-none cursor-pointer"
-      >
-        {options.map((o) => (
-          <option key={String(o.value)} value={String(o.value)}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#4A6585]" />
-    </span>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B2A4A]/40 backdrop-blur-sm" onClick={onClose}>
+      <div className="w-full sm:max-w-md max-h-[85vh] flex flex-col rounded-t-[2rem] sm:rounded-[2rem] bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-2 pb-3">
+          <h2 className="text-lg text-[#0B2A4A]">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-[#EEF5FB]">
+            <X className="w-5 h-5 text-[#4A6585]" />
+          </button>
+        </div>
+        {search && (
+          <label className="flex items-center gap-2 rounded-full bg-[#EEF5FB] px-4 py-3">
+            <Search className="w-4 h-4 text-[#4A6585]" />
+            <input
+              autoFocus
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search"
+              className="w-full min-w-0 bg-transparent text-[16px] text-[#0B2A4A] outline-none placeholder:text-[#4A6585]/60"
+            />
+          </label>
+        )}
+        <ul className="mt-3 overflow-y-auto overscroll-contain -mx-1 px-1">
+          {shown.map((i) => (
+            <li key={i.key}>
+              <button
+                type="button"
+                onClick={() => {
+                  onPick(i.key);
+                  onClose();
+                }}
+                className="w-full flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left hover:bg-[#EEF5FB]"
+              >
+                {i.icon}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[#0B2A4A] truncate">{i.label}</span>
+                  {i.sub && <span className="block text-xs text-[#4A6585] truncate">{i.sub}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+          {shown.length === 0 && <li className="px-3 py-6 text-center text-sm text-[#4A6585]">Nothing found</li>}
+        </ul>
+      </div>
+    </div>
   );
 }
+
+function ChainLogo({ c, size = 'w-7 h-7' }: { c: BridgeChain; size?: string }) {
+  const [broken, setBroken] = useState(false);
+  return broken ? (
+    <span className={`flex items-center justify-center ${size} rounded-full bg-[#0B2A4A] text-[10px] text-white shrink-0`}>{c.name.slice(0, 1)}</span>
+  ) : (
+    <img src={c.icon} alt="" onError={() => setBroken(true)} className={`${size} rounded-full object-cover shrink-0 bg-white`} />
+  );
+}
+
+/** Icon for a chain's native coin: HYPE / ETH get their own mark, others use the chain logo. */
+function NativeIcon({ c, size = 'w-7 h-7' }: { c: BridgeChain; size?: string }) {
+  if (c.native === 'HYPE') return <TokenIcon symbol="HYPE" size={size} />;
+  if (c.native === 'ETH') return <ChainLogo c={{ ...c, icon: chainIcon(1), name: 'ETH' }} size={size} />;
+  return <ChainLogo c={c} size={size} />;
+}
+
+const chipCls =
+  'shrink-0 flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm hover:shadow whitespace-nowrap max-w-[12rem]';
 
 /** "12.5" with 6 decimals -> "12500000" (no floating point) */
 function toUnits(v: string, decimals: number): string | null {
@@ -83,6 +124,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
     msg: '',
   });
   const qid = useRef(0);
+  const [sheet, setSheet] = useState<'from' | 'to' | 'token' | null>(null);
 
   const chain: BridgeChain = chains.find((c) => c.id === chainId) ?? chains[0];
   const to: BridgeChain = chains.find((c) => c.id === toId) ?? chains.find((c) => c.id !== chain.id) ?? chains[0];
@@ -232,15 +274,11 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
         <div className="flex items-center justify-between gap-3 text-sm text-[#4A6585]">
           <span>From</span>
-          <Select
-            label="Source chain"
-            value={chain.id}
-            options={chains.map((c) => ({ value: c.id, label: c.name }))}
-            onChange={(id) => {
-              if (id === to.id) setToId(chain.id); // picking the destination as source flips them
-              setChainId(id);
-            }}
-          />
+          <button type="button" onClick={() => setSheet('from')} className={chipCls} aria-label="Source chain">
+            <ChainLogo c={chain} />
+            <span className="truncate">{chain.name}</span>
+            <ChevronDown className="w-4 h-4 text-[#4A6585] shrink-0" />
+          </button>
         </div>
         <div className="mt-4 flex items-center gap-3">
           <input
@@ -254,15 +292,11 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
             aria-label={`Amount of ${inSymbol}`}
             className="w-full min-w-0 bg-transparent text-3xl md:text-4xl text-[#0B2A4A] outline-none placeholder:text-[#4A6585]/40"
           />
-          <Select
-            label="Token"
-            value={asset}
-            options={[
-              ...(hasUsdc ? [{ value: 'USDC' as Asset, label: 'USDC' }] : []),
-              { value: 'NATIVE' as Asset, label: chain.native },
-            ]}
-            onChange={setAsset}
-          />
+          <button type="button" onClick={() => setSheet('token')} className={chipCls} aria-label="Token">
+            {asset === 'USDC' ? <TokenIcon symbol="USDC" /> : <NativeIcon c={chain} />}
+            <span className="truncate">{inSymbol}</span>
+            <ChevronDown className="w-4 h-4 text-[#4A6585] shrink-0" />
+          </button>
         </div>
       </div>
 
@@ -283,15 +317,11 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
         <div className="flex items-center justify-between text-sm text-[#4A6585]">
           <span>To</span>
-          <Select
-            label="Destination chain"
-            value={to.id}
-            options={chains.map((c) => ({ value: c.id, label: c.name }))}
-            onChange={(id) => {
-              if (id === chain.id) setChainId(to.id); // flip
-              setToId(id);
-            }}
-          />
+          <button type="button" onClick={() => setSheet('to')} className={chipCls} aria-label="Destination chain">
+            <ChainLogo c={to} />
+            <span className="truncate">{to.name}</span>
+            <ChevronDown className="w-4 h-4 text-[#4A6585] shrink-0" />
+          </button>
         </div>
         <div className="mt-4 flex items-center justify-between gap-3">
           <span className={`text-3xl md:text-4xl truncate ${out?.amountFormatted ? 'text-[#0B2A4A]' : 'text-[#4A6585]/40'}`}>
@@ -303,7 +333,10 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
               '0.00'
             )}
           </span>
-          <span className="text-[#0B2A4A]">{outSymbol}</span>
+          <span className="shrink-0 flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm">
+            {outSymbol === 'USDC' ? <TokenIcon symbol="USDC" /> : <NativeIcon c={to} />}
+            {outSymbol}
+          </span>
         </div>
       </div>
 
@@ -353,6 +386,43 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       )}
       {run.state === 'error' && <p className="mt-3 text-center text-sm text-rose-600">{run.msg}</p>}
 
+
+      {sheet === 'from' && (
+        <PickerSheet
+          title="From network"
+          items={chains.map((c) => ({ key: String(c.id), label: c.name, sub: c.native, icon: <ChainLogo c={c} size="w-9 h-9" /> }))}
+          onPick={(k) => {
+            const id = Number(k);
+            if (id === to.id) setToId(chain.id); // picking the destination as source flips them
+            setChainId(id);
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'to' && (
+        <PickerSheet
+          title="To network"
+          items={chains.map((c) => ({ key: String(c.id), label: c.name, sub: c.native, icon: <ChainLogo c={c} size="w-9 h-9" /> }))}
+          onPick={(k) => {
+            const id = Number(k);
+            if (id === chain.id) setChainId(to.id); // flip
+            setToId(id);
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'token' && (
+        <PickerSheet
+          title="Select a token"
+          search={false}
+          items={[
+            ...(hasUsdc ? [{ key: 'USDC', label: 'USDC', sub: `USD Coin on ${chain.name}`, icon: <TokenIcon symbol="USDC" size="w-9 h-9" /> }] : []),
+            { key: 'NATIVE', label: chain.native, sub: `Native gas on ${chain.name}`, icon: <NativeIcon c={chain} size="w-9 h-9" /> },
+          ]}
+          onPick={(k) => setAsset(k as Asset)}
+          onClose={() => setSheet(null)}
+        />
+      )}
     </div>
   );
 }

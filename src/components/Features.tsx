@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import TrendingTokens from './TrendingTokens';
 import { Activity, ArrowUpRight, Layers } from 'lucide-react';
 
 const card =
@@ -14,6 +15,8 @@ const reveal = (delay = 0) => ({
 export default function Features() {
   return (
     <section className="w-full max-w-[1536px] mx-auto px-3 md:px-5 py-6 md:py-12 bg-[#EEF5FB]">
+      <TrendingTokens />
+
       {/* Header */}
       <motion.div
         {...reveal()}

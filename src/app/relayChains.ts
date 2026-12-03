@@ -15,10 +15,13 @@ export type BridgeChain = {
   usdcDecimals: number;
   rpc?: string;
   explorer?: string;
+  icon: string;
 };
 
+export const chainIcon = (id: number) => `https://assets.relay.link/icons/${id}/light.png`;
+
 const PINNED = [99901, 999, 1, 42161, 8453, 10, 137, 56, 43114]; // shown first, in this order
-const CACHE_KEY = 'nereo-relay-chains-v2';
+const CACHE_KEY = 'nereo-relay-chains-v3';
 
 const fallback: BridgeChain[] = BRIDGE_CHAINS.map((c) => ({
   id: c.id,
@@ -27,6 +30,7 @@ const fallback: BridgeChain[] = BRIDGE_CHAINS.map((c) => ({
   nativeDecimals: 18,
   usdc: c.usdc,
   usdcDecimals: 6,
+  icon: chainIcon(c.id),
 }));
 
 let memo: BridgeChain[] | null = null;
@@ -48,6 +52,7 @@ function parse(j: any): BridgeChain[] {
       usdcDecimals: usdc?.decimals ?? 6,
       rpc: c.httpRpcUrl,
       explorer: c.explorerUrl,
+      icon: c.iconUrl ?? chainIcon(c.id),
     });
   }
   const rank = (id: number) => {
