@@ -2,6 +2,7 @@ import Logo from './Logo';
 
 const routes: Record<string, string> = {
   'X / Twitter': 'https://x.com/nereofi',
+  GitHub: 'https://github.com/nereofi/nereo-contracts',
   'Swap USDC': '/app/swap',
   'Stake nUSD': '/app/stake',
   'Smart Vaults': '/app/vault',

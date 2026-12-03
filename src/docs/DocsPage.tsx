@@ -324,6 +324,13 @@ const sections: Section[] = [
           Owner of all NEREO contracts: <Addr a="0x323f50fa12ef80C44Da74854BB3e53617d664620" />. The plan is to move
           ownership to a multisig. The NRO contract will be added here when it launches.
         </P>
+        <P>
+          Source code, tests and deploy scripts:{' '}
+          <a href="https://github.com/nereofi/nereo-contracts" target="_blank" rel="noopener noreferrer" className="underline text-[#0B2A4A]">
+            github.com/nereofi/nereo-contracts
+          </a>
+          .
+        </P>
       </>
     ),
   },
