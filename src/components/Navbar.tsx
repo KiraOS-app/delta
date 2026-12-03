@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import Logo from './Logo';
 
 const links = [
   { label: 'Ecosystem' },
@@ -16,11 +17,10 @@ export default function Navbar() {
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className="relative w-full flex items-center justify-between px-6 md:px-10 pt-6 md:pt-8"
     >
-      {/* Mobile logo */}
-      <span className="md:hidden text-xl tracking-tight text-white">RIVER</span>
-
-      {/* Desktop spacer keeps links centered */}
-      <div className="hidden md:block w-[150px]" />
+      {/* Logo (fixed width keeps desktop links centered) */}
+      <a href="/" aria-label="RIVER home" className="md:w-[150px]">
+        <Logo markClass="bg-[#8EE8F0]" textClass="text-white" />
+      </a>
 
       {/* Desktop links */}
       <ul className="hidden md:flex items-center gap-10 text-[15px] text-white/85">
