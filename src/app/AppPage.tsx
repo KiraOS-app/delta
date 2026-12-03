@@ -7,6 +7,7 @@ import VaultPanel from './VaultPanel';
 import MarketPanel, { prefetchMarket } from './MarketPanel';
 import BridgeCard from './BridgeCard';
 import TokenPage from './TokenPage';
+import WalletPicker from './WalletPicker';
 import { useWallet } from './useWallet';
 
 const copy: Record<'Portfolio', { title: string; body: string }> = {
@@ -99,6 +100,7 @@ export default function AppPage() {
           )}
         </motion.div>
       </section>
+      <WalletPicker wallet={wallet} />
     </main>
   );
 }

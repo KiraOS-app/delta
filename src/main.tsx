@@ -7,6 +7,8 @@ import DocsPage from './docs/DocsPage';
 import SdkPage from './pages/SdkPage';
 import GovernancePage from './pages/GovernancePage';
 import BlogPage from './pages/BlogPage';
+import LegalPage from './pages/LegalPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 // iOS Safari ignores user-scalable=no; block its pinch gestures directly
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
@@ -14,17 +16,27 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
 }
 
 const path = window.location.pathname;
-const Page = path.startsWith('/app')
-  ? AppPage
-  : path.startsWith('/docs')
-    ? DocsPage
-    : path.startsWith('/sdk')
-      ? SdkPage
-      : path.startsWith('/governance')
-        ? GovernancePage
-        : path.startsWith('/blog')
-          ? BlogPage
-          : App;
+const first = path.split('/')[1] ?? '';
+const Page =
+  path === '/' || path === ''
+    ? App
+    : first === 'app'
+      ? AppPage
+      : first === 'docs'
+        ? DocsPage
+        : first === 'sdk'
+          ? SdkPage
+          : first === 'governance'
+            ? GovernancePage
+            : first === 'blog'
+              ? BlogPage
+              : first === 'terms'
+                ? () => <LegalPage page="terms" />
+                : first === 'privacy'
+                  ? () => <LegalPage page="privacy" />
+                  : first === 'risk'
+                    ? () => <LegalPage page="risk" />
+                    : NotFoundPage;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

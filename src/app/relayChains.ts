@@ -103,3 +103,14 @@ export function useBridgeChains() {
   }, []);
   return chains;
 }
+
+/** Block-explorer link for a transaction, using each chain's explorer from Relay. */
+export async function explorerTx(chainId: number, hash: string): Promise<string | null> {
+  try {
+    const list = memo ?? cached() ?? (await load());
+    const base = list.find((c) => c.id === chainId)?.explorer;
+    return base ? `${base.replace(/\/$/, '')}/tx/${hash}` : null;
+  } catch {
+    return null;
+  }
+}

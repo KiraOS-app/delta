@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, CheckCircle2, ChevronDown, Loader2 } from 'lucide-react';
 import { NATIVE } from './config';
-import { useBridgeChains, type BridgeChain } from './relayChains';
-import { ELYSIUM_CHAIN_ID, type Wallet } from './useWallet';
+import { explorerTx, useBridgeChains, type BridgeChain } from './relayChains';
+import { ELYSIUM_CHAIN_ID, getProvider, type Wallet } from './useWallet';
 
 /**
  * Bridge between any two EVM chains Relay supports (default: into Elysium).
@@ -78,7 +78,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [qState, setQState] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [qError, setQError] = useState('');
-  const [run, setRun] = useState<{ state: 'idle' | 'working' | 'done' | 'error'; msg: string }>({
+  const [run, setRun] = useState<{ state: 'idle' | 'working' | 'done' | 'error'; msg: string; link?: string | null }>({
     state: 'idle',
     msg: '',
   });
@@ -137,7 +137,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
   }, [units, chain.id, to.id, asset, quoteUser, chain.usdc, to.usdc]);
 
   async function execute() {
-    const eth = window.ethereum;
+    const eth = getProvider();
     if (!eth || !quote || !wallet.address) return;
     try {
       setRun({ state: 'working', msg: `Switching wallet to ${chain.name}…` });
@@ -160,6 +160,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
         });
       }
 
+      let lastHash: string | undefined;
       for (const step of quote.steps) {
         for (const item of step.items) {
           if (item.status === 'complete') continue;
@@ -168,7 +169,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
           }
           const d = item.data;
           setRun({ state: 'working', msg: step.id === 'approve' ? 'Approve in wallet…' : 'Confirm in wallet…' });
-          await eth.request({
+          lastHash = (await eth.request({
             method: 'eth_sendTransaction',
             params: [
               {
@@ -181,7 +182,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
                 ...(d.maxPriorityFeePerGas ? { maxPriorityFeePerGas: toHex(d.maxPriorityFeePerGas) } : {}),
               },
             ],
-          });
+          })) as string;
 
           if (item.check?.endpoint) {
             setRun({ state: 'working', msg: step.id === 'approve' ? 'Waiting for approval…' : `Bridging to ${to.name}…` });
@@ -201,6 +202,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       setRun({
         state: 'done',
         msg: `${quote.details?.currencyOut?.amountFormatted ?? ''} ${outSymbol} arrived on ${to.name}.`,
+        link: lastHash ? await explorerTx(chain.id, lastHash) : null,
       });
       setAmount('');
       if (to.id === ELYSIUM_ID)
@@ -340,8 +342,13 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       </button>
 
       {run.state === 'done' && (
-        <p className="mt-3 flex items-center justify-center gap-2 text-sm text-emerald-700">
+        <p className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm text-emerald-700">
           <CheckCircle2 className="w-4 h-4" /> {run.msg}
+          {run.link && (
+            <a href={run.link} target="_blank" rel="noopener noreferrer" className="underline text-[#0B2A4A]">
+              View transaction
+            </a>
+          )}
         </p>
       )}
       {run.state === 'error' && <p className="mt-3 text-center text-sm text-rose-600">{run.msg}</p>}

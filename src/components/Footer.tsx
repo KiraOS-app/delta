@@ -9,12 +9,16 @@ const routes: Record<string, string> = {
   SDK: '/sdk',
   Governance: '/governance',
   Blog: '/blog',
+  'Terms of Use': '/terms',
+  Privacy: '/privacy',
+  'Risk Disclosure': '/risk',
 };
 
 const columns = [
   { title: 'Protocol', links: ['Swap USDC', 'Stake nUSD', 'Smart Vaults', 'Audits'] },
   { title: 'Developers', links: ['Documentation', 'SDK', 'GitHub'] },
   { title: 'Community', links: ['X / Twitter', 'Governance', 'Blog'] },
+  { title: 'Legal', links: ['Terms of Use', 'Privacy', 'Risk Disclosure'] },
 ];
 
 export default function Footer() {
@@ -29,7 +33,7 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 md:gap-20">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-10 md:gap-16">
           {columns.map((col) => (
             <div key={col.title}>
               <h4 className="text-sm text-[#0B2A4A]">{col.title}</h4>

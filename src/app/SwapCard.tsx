@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, CheckCircle2, ChevronDown, Loader2, Search, Settings2, X } from 'lucide-react';
 import { RATES, SWAP_FEE_BPS, SWAP_ROUTER, TOKENS } from './config';
-import type { Wallet } from './useWallet';
+import { getProvider, type Wallet } from './useWallet';
 import TokenIcon from './TokenIcon';
+import { explorerTx } from './relayChains';
 import {
   ZERO,
   KNTQ_ADDRESS,
@@ -248,7 +249,7 @@ export default function SwapCard({
     state: 'idle',
   });
   const [bal, setBal] = useState<bigint | null>(null);
-  const [run, setRun] = useState<{ state: 'idle' | 'working' | 'done' | 'error'; msg: string }>({ state: 'idle', msg: '' });
+  const [run, setRun] = useState<{ state: 'idle' | 'working' | 'done' | 'error'; msg: string; link?: string | null }>({ state: 'idle', msg: '' });
   const qid = useRef(0);
 
   // Opened from a token page: preload the pair (buy = pay with its quote asset)
@@ -363,7 +364,7 @@ export default function SwapCard({
   const minOut = (quote.out * BigInt(Math.round((100 - slippage) * 100))) / BigInt(10_000);
 
   async function execute() {
-    const eth = window.ethereum;
+    const eth = getProvider();
     if (!eth || !units || route.kind !== 'montra' || !wallet.address) return;
     try {
       const pool = await getPool(route.token.address);
@@ -389,7 +390,11 @@ export default function SwapCard({
       })) as string;
       setRun({ state: 'working', msg: 'Swapping…' });
       await waitForTx(hash);
-      setRun({ state: 'done', msg: `Swapped ${amount} ${pay.symbol} for ${fromUnits(fresh, recv.decimals)} ${recv.symbol}.` });
+      setRun({
+        state: 'done',
+        msg: `Swapped ${amount} ${pay.symbol} for ${fromUnits(fresh, recv.decimals)} ${recv.symbol}.`,
+        link: await explorerTx(99901, hash),
+      });
       setAmount('');
     } catch (e: any) {
       setRun({ state: 'error', msg: e?.code === 4001 ? 'Request rejected in wallet.' : e?.message ?? 'Swap failed.' });
@@ -548,8 +553,13 @@ export default function SwapCard({
         )}
       </button>
       {run.state === 'done' && (
-        <p className="mt-3 flex items-center justify-center gap-2 text-sm text-emerald-700">
+        <p className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm text-emerald-700">
           <CheckCircle2 className="w-4 h-4" /> {run.msg}
+          {run.link && (
+            <a href={run.link} target="_blank" rel="noopener noreferrer" className="underline text-[#0B2A4A]">
+              View transaction
+            </a>
+          )}
         </p>
       )}
       {run.state === 'error' && <p className="mt-3 text-center text-sm text-rose-600">{run.msg}</p>}

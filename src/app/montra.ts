@@ -12,6 +12,8 @@
  * Native HYPE is the zero address and is sent as msg.value; ERC-20 input needs approve(router).
  */
 
+import { getProvider } from './useWallet';
+
 export const ELYSIUM_RPC = 'https://rpc.elysium.kinetiq.xyz';
 export const ZERO = '0x0000000000000000000000000000000000000000';
 const REGISTRY = '0xf1e2fa75422f889e565f3142bdbf60b28dce2aa7';
@@ -35,7 +37,7 @@ const words = (hex: string) => (hex.replace(/^0x/, '').match(/.{64}/g) ?? []) as
 /** eth_call through the wallet when it is on Elysium, otherwise the public RPC. */
 export async function ethCall(to: string, data: string, from?: string): Promise<string> {
   const body = { to, data, ...(from ? { from } : {}) };
-  const eth = window.ethereum;
+  const eth = getProvider();
   if (eth) {
     try {
       const id = ((await eth.request({ method: 'eth_chainId' })) as string).toLowerCase();
@@ -142,7 +144,7 @@ export async function buildSwapTx(
 // ---- ERC-20 / balances ------------------------------------------------------
 export async function balanceOf(token: string, owner: string): Promise<bigint> {
   if (token === ZERO) {
-    const eth = window.ethereum;
+    const eth = getProvider();
     try {
       if (eth) {
         const id = ((await eth.request({ method: 'eth_chainId' })) as string).toLowerCase();
@@ -168,7 +170,7 @@ export const approveData = (spender: string, amount: bigint) => SEL.approve + wo
 
 /** Wait for a tx to be mined on Elysium; throws if it reverted. */
 export async function waitForTx(hash: string, timeoutMs = 120_000) {
-  const eth = window.ethereum;
+  const eth = getProvider();
   const started = Date.now();
   for (;;) {
     let receipt: any = null;
