@@ -30,8 +30,8 @@ export const NUSD_MINTER = SWAP_ROUTER;
  * from nUSD rewards actually streaming into the vault, so it shows "—" until
  * the treasury adds rewards. While address is empty, deposits stay disabled.
  */
-export const CORE_VAULT = '';
-export const BOOST_VAULT = '';
+export const CORE_VAULT = '0xca31f3d2c775d092bb236a0e36edb25bf3791f65'; // snUSD
+export const BOOST_VAULT = '0x9c7ba64b4fff03162dba0deba3a79a285d155f67'; // bnUSD, 30-day lock
 
 export type Vault = {
   id: 'core' | 'boost';
