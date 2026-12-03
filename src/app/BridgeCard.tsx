@@ -309,7 +309,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       <dl className="px-4 py-4 space-y-2 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-[#4A6585]">Route</dt>
-          <dd className="text-[#0B2A4A] text-right">{chain.name} → {to.name} via Relay</dd>
+          <dd className="text-[#0B2A4A] text-right">{chain.name} → {to.name}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-[#4A6585]">Fees</dt>
