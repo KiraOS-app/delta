@@ -71,7 +71,7 @@ export const VAULTS: Vault[] = [
  * Fixed-rate nUSD staking (NereoTermStake): 7 days 3.70%, 30 days 5.50%, read on-chain.
  * Used by /app/stake and /app/vault. The two vaults above are retired: withdraw-only.
  */
-export const TERM_STAKE = '';
+export const TERM_STAKE = '0x5e23f6d488fa7703d0ec7ea4304a5ff669e3d541'; // NereoTermStake
 
 /**
  * Bridge into Elysium through Relay (https://relay.link). Chain ids and USDC
