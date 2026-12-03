@@ -162,10 +162,13 @@ export default function DocsPage() {
     return () => io.disconnect();
   }, []);
 
+  // Keep the active chip visible in the phone chip row by scrolling only that
+  // row sideways (scrollIntoView would also move the page and fight the reader).
   useEffect(() => {
-    document
-      .querySelector(`aside [data-doc="${active}"]`)
-      ?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    const row = document.getElementById('doc-chips');
+    const chip = row?.querySelector<HTMLElement>(`[data-doc="${active}"]`);
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: chip.offsetLeft - row.clientWidth / 2 + chip.clientWidth / 2, behavior: 'smooth' });
   }, [active]);
 
   return (
@@ -192,7 +195,7 @@ export default function DocsPage() {
       <div className="mx-auto max-w-[1240px] px-3 md:px-5 pt-3 pb-10 md:py-16 grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] gap-4 md:gap-8">
         {/* Sidebar */}
         <aside className="min-w-0 sticky top-[68px] md:top-28 z-20 self-start -mx-3 px-3 py-2 md:mx-0 md:px-0 md:py-0 bg-[#EEF5FB]/90 md:bg-transparent backdrop-blur md:backdrop-blur-none">
-          <ul className="flex md:flex-col gap-1 overflow-x-auto [scrollbar-width:none]">
+          <ul id="doc-chips" className="relative flex md:flex-col gap-1 overflow-x-auto [scrollbar-width:none]">
             {sections.map((s) => (
               <li key={s.id} className="shrink-0">
                 <a

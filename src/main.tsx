@@ -4,6 +4,9 @@ import './index.css';
 import App from './App';
 import AppPage from './app/AppPage';
 import DocsPage from './docs/DocsPage';
+import SdkPage from './pages/SdkPage';
+import GovernancePage from './pages/GovernancePage';
+import BlogPage from './pages/BlogPage';
 
 // iOS Safari ignores user-scalable=no; block its pinch gestures directly
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
@@ -11,7 +14,17 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
 }
 
 const path = window.location.pathname;
-const Page = path.startsWith('/app') ? AppPage : path.startsWith('/docs') ? DocsPage : App;
+const Page = path.startsWith('/app')
+  ? AppPage
+  : path.startsWith('/docs')
+    ? DocsPage
+    : path.startsWith('/sdk')
+      ? SdkPage
+      : path.startsWith('/governance')
+        ? GovernancePage
+        : path.startsWith('/blog')
+          ? BlogPage
+          : App;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

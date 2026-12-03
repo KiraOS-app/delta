@@ -6,11 +6,14 @@ const routes: Record<string, string> = {
   'Stake nUSD': '/app/stake',
   'Smart Vaults': '/app/vault',
   Documentation: '/docs',
+  SDK: '/sdk',
+  Governance: '/governance',
+  Blog: '/blog',
 };
 
 const columns = [
   { title: 'Protocol', links: ['Swap USDC', 'Stake nUSD', 'Smart Vaults', 'Audits'] },
-  { title: 'Developers', links: ['Documentation', 'SDK', 'GitHub', 'Bug Bounty'] },
+  { title: 'Developers', links: ['Documentation', 'SDK', 'GitHub'] },
   { title: 'Community', links: ['X / Twitter', 'Governance', 'Blog'] },
 ];
 
