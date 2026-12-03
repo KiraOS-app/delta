@@ -1,6 +1,7 @@
 import Logo from './Logo';
 
 const routes: Record<string, string> = {
+  'X / Twitter': 'https://x.com/nereofi',
   'Swap USDC': '/app/swap',
   'Stake nUSD': '/app/stake',
   'Smart Vaults': '/app/vault',
@@ -34,6 +35,7 @@ export default function Footer() {
                   <li key={l}>
                     <a
                       href={routes[l] ?? '#'}
+                      {...(routes[l]?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       className="text-sm text-[#4A6585]/70 transition-colors duration-300 hover:text-[#0B2A4A]"
                     >
                       {l}

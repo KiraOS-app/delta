@@ -131,6 +131,7 @@ const sections: Section[] = [
       <ul className="mt-4 list-disc pl-5 space-y-2">
         <Li>NEREO will never ask for your seed phrase or private key.</Li>
         <Li>Check that you are on the official NEREO site before signing anything.</Li>
+        <Li>The only official X account is @nereofi.</Li>
         <Li>DeFi carries smart-contract and market risk. Only deposit what you can afford to lose.</Li>
       </ul>
     ),
@@ -141,7 +142,7 @@ const sections: Section[] = [
     body: (
       <div className="mt-4 space-y-3">
         {[
-          ['When does NEREO launch?', 'Launch timing will be announced on NEREO’s official channels.'],
+          ['When does NEREO launch?', 'Launch timing will be announced on X at @nereofi (x.com/nereofi).'],
           ['Is nUSD always worth $1?', 'nUSD is designed to track USD, and USDC swaps into nUSD at 1:1.'],
           ['Is the nUSD rate fixed?', 'No. Rates are variable and may change with market conditions. They are not guaranteed.'],
           ['Why is TVL empty?', 'TVL shows real numbers only once contracts are live.'],
