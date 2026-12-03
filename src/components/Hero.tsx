@@ -21,11 +21,14 @@ export default function Hero() {
   return (
     <div className="w-full h-screen min-h-[640px] flex items-center justify-center p-3 md:p-5 bg-[#EEF5FB]">
       <section className="relative w-full max-w-[1536px] h-full rounded-[1.5rem] md:rounded-[3rem] overflow-hidden flex flex-col items-center group">
-        <img
-          src="/hero.webp"
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover object-center"
-        />
+        <picture className="absolute inset-0">
+          <source media="(orientation: portrait)" srcSet="/hero-portrait.webp" />
+          <img
+            src="/hero.webp"
+            alt=""
+            className="w-full h-full object-cover object-center portrait:object-center portrait:scale-100"
+          />
+        </picture>
         {/* Soft sky wash so the headline reads over clouds */}
         <div className="absolute inset-0 bg-linear-to-b from-[#0B2A4A]/35 via-[#0B2A4A]/5 to-transparent" />
 

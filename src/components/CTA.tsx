@@ -6,11 +6,14 @@ export default function CTA() {
   return (
     <div className="w-full flex items-center justify-center p-3 md:p-5 bg-[#EEF5FB]">
       <section className="relative w-full max-w-[1536px] min-h-[36rem] md:min-h-[44rem] rounded-[1.5rem] md:rounded-[3rem] overflow-hidden flex flex-col items-center justify-center">
-        <img
-          src="/hero.webp"
-          alt=""
-          className="absolute inset-0 w-full h-full object-cover object-right scale-110"
-        />
+        <picture className="absolute inset-0">
+          <source media="(orientation: portrait)" srcSet="/hero-portrait.webp" />
+          <img
+            src="/hero.webp"
+            alt=""
+            className="w-full h-full object-cover object-right scale-110 portrait:object-center portrait:scale-100"
+          />
+        </picture>
         <div className="absolute inset-0 bg-linear-to-t from-[#0B2A4A]/80 via-[#0B2A4A]/45 to-[#0B2A4A]/20" />
 
         <div className="relative z-10 flex flex-col items-center text-center px-6 text-white">
