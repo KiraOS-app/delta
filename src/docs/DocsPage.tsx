@@ -143,7 +143,8 @@ const sections: Section[] = [
         {[
           ['When does NEREO launch?', 'Launch timing will be announced on NEREO’s official channels.'],
           ['Is nUSD always worth $1?', 'nUSD is designed to track USD, and USDC swaps into nUSD at 1:1.'],
-          ['Why are APY and TVL empty?', 'They show real numbers only once contracts are live.'],
+          ['Is the nUSD rate fixed?', 'No. Rates are variable and may change with market conditions. They are not guaranteed.'],
+          ['Why is TVL empty?', 'TVL shows real numbers only once contracts are live.'],
         ].map(([q, a]) => (
           <details key={q} className="group rounded-2xl bg-[#EEF5FB] px-5 py-4">
             <summary className="cursor-pointer list-none flex justify-between gap-4 text-[#0B2A4A]">

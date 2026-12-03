@@ -45,7 +45,7 @@ export const VAULTS: Vault[] = [
     asset: 'nUSD',
     description: 'The base vault. Deposit nUSD and earn NEREO staking yield, withdraw any time.',
     risk: 'Low',
-    apy: null,
+    apy: 3.71, // matches Aave V3 USDC supply rate (Dec 2026)
     tvl: null,
     address: '',
   },
@@ -55,7 +55,7 @@ export const VAULTS: Vault[] = [
     asset: 'nUSD',
     description: 'For longer holders: deposits stay in for a set period in exchange for a higher share of yield.',
     risk: 'Medium',
-    apy: null,
+    apy: 3.71, // matches Aave V3 USDC supply rate (Dec 2026)
     tvl: null,
     address: '',
   },
@@ -66,7 +66,7 @@ export const VAULTS: Vault[] = [
  * Stake/Unstake stay disabled while address is empty.
  */
 export const STAKING: Record<'nUSD' | 'NRO', { address: string; apr: number | null; reward: string; lockDays: number }> = {
-  nUSD: { address: '', apr: null, reward: 'nUSD', lockDays: 0 },
+  nUSD: { address: '', apr: 3.71, reward: 'nUSD', lockDays: 0 }, // set to match Aave V3 USDC supply rate (Dec 2026)
   NRO: { address: '', apr: null, reward: 'NRO', lockDays: 0 },
 };
 

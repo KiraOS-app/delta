@@ -97,7 +97,7 @@ export default function VaultPanel({ wallet }: { wallet: Wallet }) {
         <p className="mt-2 text-[#4A6585]">Put nUSD to work. Pick a vault, deposit, and earn on Elysium.</p>
         <p className="mt-3 inline-flex items-center gap-2 text-sm text-[#4A6585]">
           <ShieldCheck className="w-4 h-4 text-[#0E6BC2]" />
-          Vaults are not live yet — figures appear once contracts launch.
+          Vaults are not live yet — TVL and deposits appear once contracts launch.
         </p>
       </div>
       {VAULTS.map((v, i) => (
