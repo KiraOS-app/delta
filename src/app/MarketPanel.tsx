@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { MARKET } from './config';
+import MontraTokens from './MontraTokens';
 
 type Quote = { usd: number; usd_24h_change?: number; usd_24h_vol?: number };
 
@@ -9,10 +10,9 @@ const fmtPrice = (n: number) =>
 const fmtBig = (n: number) =>
   n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${n.toFixed(0)}`;
 
-export default function MarketPanel({ onTrade }: { onTrade: () => void }) {
+export default function MarketPanel() {
   const [quotes, setQuotes] = useState<Record<string, Quote>>({});
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
-  const [updated, setUpdated] = useState<Date | null>(null);
 
   const load = async () => {
     const ids = MARKET.map((m) => m.coingeckoId).filter(Boolean).join(',');
@@ -24,7 +24,6 @@ export default function MarketPanel({ onTrade }: { onTrade: () => void }) {
       );
       if (!r.ok) throw new Error(String(r.status));
       setQuotes(await r.json());
-      setUpdated(new Date());
       setState('ok');
     } catch {
       setState('error');
@@ -95,22 +94,7 @@ export default function MarketPanel({ onTrade }: { onTrade: () => void }) {
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 px-2 text-xs text-[#4A6585]">
-        <span>
-          {state === 'error'
-            ? 'Could not load live prices. Try refresh.'
-            : updated
-              ? `USDC and HYPE from CoinGecko · updated ${updated.toLocaleTimeString()}`
-              : 'Loading live prices…'}
-        </span>
-        <button
-          type="button"
-          onClick={onTrade}
-          className="rounded-full bg-[#8EE8F0] px-5 py-2.5 text-sm text-[#0B2A4A] hover:bg-[#6FDCE8] transition-colors"
-        >
-          Swap to nUSD
-        </button>
-      </div>
+      <MontraTokens />
     </div>
   );
 }

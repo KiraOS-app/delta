@@ -38,7 +38,7 @@ export default function AppPage() {
     <main className="min-h-screen bg-[#EEF5FB]">
       <AppNavbar tab={tab} onTab={go} wallet={wallet} />
 
-      <section className={`mx-auto px-3 pt-12 md:pt-20 pb-24 ${tab === 'Vault' || tab === 'Market' ? 'max-w-[640px]' : 'max-w-[480px]'}`}>
+      <section className={`mx-auto px-3 pt-12 md:pt-20 pb-24 ${tab === 'Market' ? 'max-w-[880px]' : tab === 'Vault' ? 'max-w-[640px]' : 'max-w-[480px]'}`}>
         <motion.div
           key={tab}
           initial={{ opacity: 0, y: 16 }}
@@ -46,7 +46,7 @@ export default function AppPage() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
           {tab === 'Market' ? (
-            <MarketPanel onTrade={() => go('Swap')} />
+            <MarketPanel />
           ) : tab === 'Bridge' ? (
             <BridgeCard wallet={wallet} />
           ) : tab === 'Swap' ? (
