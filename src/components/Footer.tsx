@@ -1,5 +1,5 @@
 const columns = [
-  { title: 'Protocol', links: ['Swap USDC', 'Stake dUSD', 'Smart Vaults', 'Audits'] },
+  { title: 'Protocol', links: ['Swap USDC', 'Stake rUSD', 'Smart Vaults', 'Audits'] },
   { title: 'Developers', links: ['Documentation', 'SDK', 'GitHub', 'Bug Bounty'] },
   { title: 'Community', links: ['Discord', 'X / Twitter', 'Governance', 'Blog'] },
 ];
@@ -11,7 +11,7 @@ export default function Footer() {
         <div className="max-w-xs">
           <span className="text-2xl tracking-tight text-[#1E2A44]">DELTA</span>
           <p className="mt-4 text-sm leading-relaxed text-[#5E6470]">
-            Stablecoin staking on Elysium — swap USDC to dUSD, stake it, and keep your
+            Stablecoin staking on Elysium — swap USDC to rUSD, stake it, and keep your
             capital flowing.
           </p>
         </div>
