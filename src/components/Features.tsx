@@ -39,16 +39,18 @@ export default function Features() {
         {/* Card 1 — tall left */}
         <motion.article
           {...reveal(0)}
-          className={`${card} md:row-span-2 min-h-[28rem] flex flex-col justify-between`}
+          className={`${card} md:row-span-2 min-h-[28rem] flex flex-col justify-between !bg-linear-to-br from-[#0B2A4A] via-[#0E4A7E] to-[#0E6BC2] hover:shadow-[0_12px_40px_rgba(14,107,194,0.25)]`}
         >
+          {/* Soft cyan glow, echoing the logo light in the key art */}
+          <div className="pointer-events-none absolute -bottom-24 -left-16 w-80 h-80 rounded-full bg-[#3FC6EA]/25 blur-3xl" />
           <Layers
             strokeWidth={1}
-            className="pointer-events-none absolute -right-16 top-1/2 -translate-y-1/2 w-[28rem] h-[28rem] opacity-[0.02] text-black transition-transform duration-700 ease-out group-hover:scale-110"
+            className="pointer-events-none absolute -right-16 top-1/2 -translate-y-1/2 w-[28rem] h-[28rem] opacity-[0.08] text-white transition-transform duration-700 ease-out group-hover:scale-110"
           />
-          <h3 className="relative max-w-xs text-3xl md:text-4xl leading-[1.05] tracking-[-0.02em] text-[#0B2A4A]">
+          <h3 className="relative max-w-xs text-3xl md:text-4xl leading-[1.05] tracking-[-0.02em] text-white">
             Unlock the liquidity of your staked assets
           </h3>
-          <p className="relative max-w-sm text-[#4A6585] leading-relaxed">
+          <p className="relative max-w-sm text-white/75 leading-relaxed">
             Swap USDC into rUSD, stake it, and your position keeps earning — without locking
             your capital away.
           </p>
