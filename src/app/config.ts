@@ -24,7 +24,8 @@ export const SWAP_FEE_BPS = 0; // e.g. 10 = 0.10%
 export const SWAP_ROUTER = ''; // swap contract address — empty = not deployed
 
 /**
- * Smart Vaults shown on /app/vault. Edit freely; apy/tvl stay null until
+ * Smart Vaults shown on /app/vault. apy: a number, 'aave' (live Aave V3 USDC
+ * supply APY), or null; tvl stays null until
  * real numbers exist, and Deposit stays disabled while address is empty.
  */
 export type Vault = {
@@ -33,7 +34,7 @@ export type Vault = {
   asset: 'nUSD';
   description: string;
   risk: 'Low' | 'Medium' | 'High';
-  apy: number | null; // percent
+  apy: number | 'aave' | null; // percent, or 'aave' = live Aave V3 USDC rate
   tvl: number | null; // in nUSD
   address: string;
 };
@@ -45,7 +46,7 @@ export const VAULTS: Vault[] = [
     asset: 'nUSD',
     description: 'The base vault. Deposit nUSD and earn NEREO staking yield, withdraw any time.',
     risk: 'Low',
-    apy: null,
+    apy: 'aave',
     tvl: null,
     address: '',
   },
@@ -55,18 +56,19 @@ export const VAULTS: Vault[] = [
     asset: 'nUSD',
     description: 'For longer holders: deposits stay in for a set period in exchange for a higher share of yield.',
     risk: 'Medium',
-    apy: null,
+    apy: 'aave',
     tvl: null,
     address: '',
   },
 ];
 
 /**
- * Staking pools on /app/stake. apr stays null until real numbers exist;
+ * Staking pools on /app/stake. apr: a number, 'aave' (live Aave V3 USDC
+ * supply rate) or null;
  * Stake/Unstake stay disabled while address is empty.
  */
-export const STAKING: Record<'nUSD' | 'NRO', { address: string; apr: number | null; reward: string; lockDays: number }> = {
-  nUSD: { address: '', apr: null, reward: 'nUSD', lockDays: 0 },
+export const STAKING: Record<'nUSD' | 'NRO', { address: string; apr: number | 'aave' | null; reward: string; lockDays: number }> = {
+  nUSD: { address: '', apr: 'aave', reward: 'nUSD', lockDays: 0 },
   NRO: { address: '', apr: null, reward: 'NRO', lockDays: 0 },
 };
 

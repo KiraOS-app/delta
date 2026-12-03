@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { STAKING, TOKENS } from './config';
+import { useAaveRate } from './aaveRate';
 import type { Wallet } from './useWallet';
 
 type StakeToken = 'nUSD' | 'NRO';
@@ -36,7 +37,9 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
   const pool = STAKING[token];
   const value = Number(amount);
   const valid = amount !== '' && Number.isFinite(value) && value > 0;
-  const yearly = valid && pool.apr !== null ? (value * pool.apr) / 100 : null;
+  const aave = useAaveRate(pool.apr === 'aave');
+  const apr = pool.apr === 'aave' ? (aave ? aave.apr : null) : pool.apr;
+  const yearly = valid && apr !== null ? (value * apr) / 100 : null;
 
   const connected = wallet.step === 'verified' && !!wallet.address;
   const busy = wallet.step === 'connecting' || wallet.step === 'signing';
@@ -123,7 +126,10 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
       <dl className="px-4 py-4 space-y-2 text-sm">
         <div className="flex justify-between">
           <dt className="text-[#4A6585]">APR</dt>
-          <dd className="text-[#0B2A4A]">{pool.apr !== null ? `${pool.apr.toFixed(2)}%` : 'Not available yet'}</dd>
+          <dd className="text-[#0B2A4A] text-right">
+            {apr !== null ? `${apr.toFixed(2)}%` : pool.apr === 'aave' ? 'Loading…' : 'Not available yet'}
+            {pool.apr === 'aave' && <span className="block text-xs text-[#4A6585]">Tracks Aave V3 USDC</span>}
+          </dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-[#4A6585]">Rewards paid in</dt>
