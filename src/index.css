@@ -20,8 +20,17 @@
   font-family: var(--font-helvetica);
 }
 
+html {
+  /* no pinch / double-tap zoom on phones */
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
+  touch-action: pan-x pan-y;
   overflow-x: hidden;
   background-color: #EEF5FB;
 }

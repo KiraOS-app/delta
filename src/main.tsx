@@ -5,6 +5,11 @@ import App from './App';
 import AppPage from './app/AppPage';
 import DocsPage from './docs/DocsPage';
 
+// iOS Safari ignores user-scalable=no; block its pinch gestures directly
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+}
+
 const path = window.location.pathname;
 const Page = path.startsWith('/app') ? AppPage : path.startsWith('/docs') ? DocsPage : App;
 

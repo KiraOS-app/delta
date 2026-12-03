@@ -231,10 +231,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
             label="Source chain"
             value={chain.id}
             options={chains.map((c) => ({ value: c.id, label: c.name }))}
-            onChange={(id) => {
-              setChainId(id);
-              const next = chains.find((c) => c.id === id);
-            }}
+            onChange={setChainId}
           />
         </div>
         <div className="mt-4 flex items-center gap-3">
