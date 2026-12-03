@@ -41,7 +41,7 @@ export default function CTA() {
               </span>
             </a>
             <a
-              href="#"
+              href="/docs"
               className="flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 px-6 py-3 text-white transition-colors duration-300 hover:bg-white/20"
             >
               <BookOpen className="w-4 h-4" />

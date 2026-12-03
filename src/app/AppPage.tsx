@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import AppNavbar, { tabs, type Tab } from './AppNavbar';
 import SwapCard from './SwapCard';
+import StakeCard from './StakeCard';
 import VaultPanel from './VaultPanel';
 import { useWallet } from './useWallet';
 
-const copy: Record<'Stake' | 'Portfolio', { title: string; body: string }> = {
-  Stake: { title: 'Stake rUSD', body: 'Deposit rUSD into Smart Vaults and earn stable yield.' },
+const copy: Record<'Portfolio', { title: string; body: string }> = {
   Portfolio: { title: 'Portfolio', body: 'Your rUSD balance, staked positions and rewards.' },
 };
 
@@ -45,6 +45,8 @@ export default function AppPage() {
         >
           {tab === 'Swap' ? (
             <SwapCard wallet={wallet} />
+          ) : tab === 'Stake' ? (
+            <StakeCard wallet={wallet} />
           ) : tab === 'Vault' ? (
             <VaultPanel wallet={wallet} />
           ) : (

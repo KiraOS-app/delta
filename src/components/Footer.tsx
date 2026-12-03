@@ -4,6 +4,7 @@ const routes: Record<string, string> = {
   'Swap USDC': '/app/swap',
   'Stake rUSD': '/app/stake',
   'Smart Vaults': '/app/vault',
+  Documentation: '/docs',
 };
 
 const columns = [

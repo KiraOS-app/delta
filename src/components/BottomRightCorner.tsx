@@ -31,7 +31,7 @@ export default function BottomRightCorner() {
         <path d={CORNER_PATH} fill="#EEF5FB" />
       </svg>
 
-      <a href="#" className="group/doc flex items-center gap-4">
+      <a href="/docs" className="group/doc flex items-center gap-4">
         <span className="flex items-center justify-center w-12 h-12 rounded-full border border-[rgba(11,42,74,0.12)] bg-[rgba(11,42,74,0.03)] text-[#0B2A4A] transition-all duration-300 group-hover/doc:bg-[#8EE8F0] group-hover/doc:text-[#0B2A4A] group-hover/doc:rotate-45">
           <ArrowUpRight className="w-5 h-5" />
         </span>

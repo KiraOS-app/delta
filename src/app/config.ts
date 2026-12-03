@@ -60,3 +60,12 @@ export const VAULTS: Vault[] = [
     address: '',
   },
 ];
+
+/**
+ * Staking pools on /app/stake. apr stays null until real numbers exist;
+ * Stake/Unstake stay disabled while address is empty.
+ */
+export const STAKING: Record<'rUSD' | 'RIVR', { address: string; apr: number | null; reward: string; lockDays: number }> = {
+  rUSD: { address: '', apr: null, reward: 'rUSD', lockDays: 0 },
+  RIVR: { address: '', apr: null, reward: 'RIVR', lockDays: 0 },
+};
