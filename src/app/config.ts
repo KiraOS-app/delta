@@ -69,3 +69,18 @@ export const STAKING: Record<'nUSD' | 'NRO', { address: string; apr: number | nu
   nUSD: { address: '', apr: null, reward: 'nUSD', lockDays: 0 },
   NRO: { address: '', apr: null, reward: 'NRO', lockDays: 0 },
 };
+
+/** Tokens listed on /app/market. coingeckoId = live price; price = fixed/manual; neither = "—". */
+export const MARKET: { symbol: string; name: string; coingeckoId?: string; price?: number }[] = [
+  { symbol: 'NRO', name: 'NEREO token' },
+  { symbol: 'nUSD', name: 'NEREO USD' },
+  { symbol: 'USDC', name: 'USD Coin', coingeckoId: 'usd-coin' },
+  { symbol: 'HYPE', name: 'Hyperliquid (Elysium gas)', coingeckoId: 'hyperliquid' },
+];
+
+/** Bridge into Elysium. Empty address = preview only. */
+export const BRIDGE = {
+  address: '',
+  chains: ['HyperEVM', 'Ethereum', 'Arbitrum', 'Base'] as const,
+  tokens: ['USDC', 'HYPE'] as const,
+};

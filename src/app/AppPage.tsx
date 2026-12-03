@@ -4,16 +4,18 @@ import AppNavbar, { tabs, type Tab } from './AppNavbar';
 import SwapCard from './SwapCard';
 import StakeCard from './StakeCard';
 import VaultPanel from './VaultPanel';
+import MarketPanel from './MarketPanel';
+import BridgeCard from './BridgeCard';
 import { useWallet } from './useWallet';
 
 const copy: Record<'Portfolio', { title: string; body: string }> = {
   Portfolio: { title: 'Portfolio', body: 'Your nUSD balance, staked positions and rewards.' },
 };
 
-// /app, /app/swap, /app/stake, /app/vault, /app/portfolio
+// /app (Market), /app/market, /app/swap, /app/bridge, /app/stake, /app/vault, /app/portfolio
 const tabFromPath = (): Tab => {
   const seg = window.location.pathname.split('/')[2]?.toLowerCase();
-  return tabs.find((t) => t.toLowerCase() === seg) ?? 'Swap';
+  return tabs.find((t) => t.toLowerCase() === seg) ?? 'Market';
 };
 
 export default function AppPage() {
@@ -36,14 +38,18 @@ export default function AppPage() {
     <main className="min-h-screen bg-[#EEF5FB]">
       <AppNavbar tab={tab} onTab={go} wallet={wallet} />
 
-      <section className={`mx-auto px-3 pt-12 md:pt-20 pb-24 ${tab === 'Vault' ? 'max-w-[640px]' : 'max-w-[480px]'}`}>
+      <section className={`mx-auto px-3 pt-12 md:pt-20 pb-24 ${tab === 'Vault' || tab === 'Market' ? 'max-w-[640px]' : 'max-w-[480px]'}`}>
         <motion.div
           key={tab}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
-          {tab === 'Swap' ? (
+          {tab === 'Market' ? (
+            <MarketPanel onTrade={() => go('Swap')} />
+          ) : tab === 'Bridge' ? (
+            <BridgeCard wallet={wallet} />
+          ) : tab === 'Swap' ? (
             <SwapCard wallet={wallet} />
           ) : tab === 'Stake' ? (
             <StakeCard wallet={wallet} />

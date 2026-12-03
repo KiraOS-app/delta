@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Loader2, LogOut, Wallet } from 'lucide-react';
 import Logo from '../components/Logo';
 import { shortAddr, type Wallet as WalletState } from './useWallet';
 
-export const tabs = ['Swap', 'Stake', 'Vault', 'Portfolio'] as const;
+export const tabs = ['Market', 'Swap', 'Bridge', 'Stake', 'Vault', 'Portfolio'] as const;
 export type Tab = (typeof tabs)[number];
 
 export default function AppNavbar({ tab, onTab, wallet: w }: { tab: Tab; onTab: (t: Tab) => void; wallet: WalletState }) {
@@ -19,13 +19,13 @@ export default function AppNavbar({ tab, onTab, wallet: w }: { tab: Tab; onTab: 
           <Logo markClass="bg-[#8EE8F0]" size="w-6 h-6" />
         </a>
 
-        <ul className="hidden sm:flex items-center gap-1 rounded-full bg-[#EEF5FB] p-1">
+        <ul className="hidden lg:flex items-center gap-1 rounded-full bg-[#EEF5FB] p-1">
           {tabs.map((t) => (
             <li key={t}>
               <button
                 type="button"
                 onClick={() => onTab(t)}
-                className={`relative rounded-full px-5 py-2 text-sm transition-colors ${
+                className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
                   tab === t ? 'text-[#0B2A4A]' : 'text-[#4A6585] hover:text-[#0B2A4A]'
                 }`}
               >
@@ -92,9 +92,9 @@ export default function AppNavbar({ tab, onTab, wallet: w }: { tab: Tab; onTab: 
       </nav>
 
       {/* Mobile tabs */}
-      <ul className="sm:hidden mt-2 mx-auto flex justify-center gap-1 rounded-full bg-white/80 backdrop-blur-xl p-1 w-fit">
+      <ul className="lg:hidden mt-2 mx-auto flex gap-1 rounded-full bg-white/80 backdrop-blur-xl p-1 w-fit max-w-full overflow-x-auto [scrollbar-width:none]">
         {tabs.map((t) => (
-          <li key={t}>
+          <li key={t} className="shrink-0">
             <button
               type="button"
               onClick={() => onTab(t)}
