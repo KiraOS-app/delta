@@ -51,7 +51,7 @@ export default function Features() {
             Unlock the liquidity of your staked assets
           </h3>
           <p className="relative max-w-sm text-white/75 leading-relaxed">
-            Swap USDC into rUSD, stake it, and your position keeps earning — without locking
+            Swap USDC into nUSD, stake it, and your position keeps earning — without locking
             your capital away.
           </p>
         </motion.article>
@@ -113,7 +113,7 @@ export default function Features() {
               <ArrowUpRight className="w-7 h-7" />
             </button>
           </div>
-          <p className="text-sm text-[#4A6585]">USDC in, rUSD staked — one flow on Elysium.</p>
+          <p className="text-sm text-[#4A6585]">USDC in, nUSD staked — one flow on Elysium.</p>
         </motion.article>
       </div>
     </section>

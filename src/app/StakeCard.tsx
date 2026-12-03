@@ -3,24 +3,24 @@ import { Check, ChevronDown } from 'lucide-react';
 import { STAKING, TOKENS } from './config';
 import type { Wallet } from './useWallet';
 
-type StakeToken = 'rUSD' | 'RIVR';
-const OPTIONS: StakeToken[] = ['rUSD', 'RIVR'];
+type StakeToken = 'nUSD' | 'NRO';
+const OPTIONS: StakeToken[] = ['nUSD', 'NRO'];
 
 function TokenBadge({ symbol }: { symbol: StakeToken }) {
   return (
     <span
       className={`flex items-center justify-center w-7 h-7 rounded-full text-[10px] text-white ${
-        symbol === 'RIVR' ? 'bg-[#D4A64A]' : 'bg-linear-to-br from-[#0E6BC2] to-[#3FC6EA]'
+        symbol === 'NRO' ? 'bg-[#D4A64A]' : 'bg-linear-to-br from-[#0E6BC2] to-[#3FC6EA]'
       }`}
     >
-      {symbol === 'rUSD' ? 'r$' : 'R'}
+      {symbol === 'nUSD' ? 'n$' : 'N'}
     </span>
   );
 }
 
 export default function StakeCard({ wallet }: { wallet: Wallet }) {
   const [mode, setMode] = useState<'Stake' | 'Unstake'>('Stake');
-  const [token, setToken] = useState<StakeToken>('rUSD');
+  const [token, setToken] = useState<StakeToken>('nUSD');
   const [amount, setAmount] = useState('');
   const [pick, setPick] = useState(false);
   const pickRef = useRef<HTMLDivElement>(null);

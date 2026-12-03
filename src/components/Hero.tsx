@@ -52,7 +52,7 @@ export default function Hero() {
               variants={item}
               className="mt-6 max-w-xl text-base md:text-lg leading-relaxed text-white/90 drop-shadow-[0_1px_12px_rgba(11,42,74,0.4)]"
             >
-              Swap USDC to rUSD on Elysium, stake it in Smart Vaults, and keep your capital
+              Swap USDC to nUSD on Elysium, stake it in Smart Vaults, and keep your capital
               in motion — stable yield that flows wherever your strategy goes.
             </motion.p>
           </motion.div>

@@ -3,8 +3,8 @@ import { ArrowDown, Check, ChevronDown, Settings2 } from 'lucide-react';
 import { RATES, SWAP_FEE_BPS, SWAP_ROUTER, TOKENS } from './config';
 import type { Wallet } from './useWallet';
 
-type FromToken = 'USDC' | 'RIVR';
-const FROM: FromToken[] = ['USDC', 'RIVR'];
+type FromToken = 'USDC' | 'NRO';
+const FROM: FromToken[] = ['USDC', 'NRO'];
 const SLIPPAGES = [0.1, 0.5, 1];
 
 const fmt = (n: number) =>
@@ -12,10 +12,10 @@ const fmt = (n: number) =>
 
 function TokenBadge({ symbol }: { symbol: string }) {
   const color =
-    symbol === 'USDC' ? 'bg-[#2775CA]' : symbol === 'RIVR' ? 'bg-[#D4A64A]' : 'bg-linear-to-br from-[#0E6BC2] to-[#3FC6EA]';
+    symbol === 'USDC' ? 'bg-[#2775CA]' : symbol === 'NRO' ? 'bg-[#D4A64A]' : 'bg-linear-to-br from-[#0E6BC2] to-[#3FC6EA]';
   return (
     <span className={`flex items-center justify-center w-7 h-7 rounded-full text-[10px] text-white ${color}`}>
-      {symbol === 'rUSD' ? 'r$' : symbol === 'USDC' ? '$' : 'R'}
+      {symbol === 'nUSD' ? 'n$' : symbol === 'USDC' ? '$' : 'N'}
     </span>
   );
 }
@@ -52,12 +52,12 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
   else if (!valid) cta = { label: 'Enter an amount', disabled: true };
   else if (rate === null) cta = { label: `${from} price not available yet`, disabled: true };
   else if (!SWAP_ROUTER) cta = { label: 'Swap opens at launch', disabled: true };
-  else cta = { label: `Swap ${from} → rUSD`, disabled: false };
+  else cta = { label: `Swap ${from} → nUSD`, disabled: false };
 
   return (
     <div className="rounded-[2rem] bg-white p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
       <div className="flex items-center justify-between px-4 pt-3 pb-4">
-        <h1 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">Swap to rUSD</h1>
+        <h1 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">Swap to nUSD</h1>
         <button
           type="button"
           onClick={() => setSettings((v) => !v)}
@@ -158,8 +158,8 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
             {out !== null ? fmt(out) : '0.00'}
           </span>
           <span className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm">
-            <TokenBadge symbol="rUSD" />
-            rUSD
+            <TokenBadge symbol="nUSD" />
+            nUSD
           </span>
         </div>
       </div>
@@ -168,15 +168,15 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
       <dl className="px-4 py-4 space-y-2 text-sm">
         <div className="flex justify-between">
           <dt className="text-[#4A6585]">Rate</dt>
-          <dd className="text-[#0B2A4A]">{rate ? `1 ${from} = ${fmt(rate)} rUSD` : 'Not available yet'}</dd>
+          <dd className="text-[#0B2A4A]">{rate ? `1 ${from} = ${fmt(rate)} nUSD` : 'Not available yet'}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-[#4A6585]">Fee</dt>
-          <dd className="text-[#0B2A4A]">{SWAP_FEE_BPS / 100}%{fee > 0 ? ` · ${fmt(fee)} rUSD` : ''}</dd>
+          <dd className="text-[#0B2A4A]">{SWAP_FEE_BPS / 100}%{fee > 0 ? ` · ${fmt(fee)} nUSD` : ''}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-[#4A6585]">Minimum received</dt>
-          <dd className="text-[#0B2A4A]">{minOut !== null ? `${fmt(minOut)} rUSD` : '—'}</dd>
+          <dd className="text-[#0B2A4A]">{minOut !== null ? `${fmt(minOut)} nUSD` : '—'}</dd>
         </div>
       </dl>
 

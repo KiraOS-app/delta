@@ -24,7 +24,7 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
   else if (wallet.wrongChain) cta = { label: 'Switch to Elysium', disabled: false, onClick: wallet.switchToElysium };
   else if (!v.address) cta = { label: 'Opens at launch', disabled: true };
   else if (!valid) cta = { label: 'Enter an amount', disabled: true };
-  else cta = { label: 'Deposit rUSD', disabled: false };
+  else cta = { label: 'Deposit nUSD', disabled: false };
 
   return (
     <motion.article
@@ -51,7 +51,7 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
       <dl className="mt-6 grid grid-cols-3 gap-2">
         {[
           ['APY', v.apy !== null ? `${v.apy.toFixed(2)}%` : '—'],
-          ['TVL', v.tvl !== null ? `${fmtUsd(v.tvl)} rUSD` : '—'],
+          ['TVL', v.tvl !== null ? `${fmtUsd(v.tvl)} nUSD` : '—'],
           ['Your deposit', '—'],
         ].map(([k, val]) => (
           <div key={k} className="rounded-2xl bg-[#EEF5FB] px-3 py-3">
@@ -71,10 +71,10 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
               const val = e.target.value.replace(',', '.');
               if (/^\d*\.?\d*$/.test(val)) setAmount(val);
             }}
-            aria-label={`Amount of rUSD to deposit into ${v.name}`}
+            aria-label={`Amount of nUSD to deposit into ${v.name}`}
             className="w-full min-w-0 bg-transparent py-3 text-[#0B2A4A] outline-none placeholder:text-[#4A6585]/40"
           />
-          <span className="text-sm text-[#4A6585]">rUSD</span>
+          <span className="text-sm text-[#4A6585]">nUSD</span>
         </div>
         <button
           type="button"
@@ -94,7 +94,7 @@ export default function VaultPanel({ wallet }: { wallet: Wallet }) {
     <div className="space-y-4">
       <div className="px-2 pb-2">
         <h1 className="text-3xl md:text-4xl tracking-[-0.02em] text-[#0B2A4A]">Smart Vaults</h1>
-        <p className="mt-2 text-[#4A6585]">Put rUSD to work. Pick a vault, deposit, and earn on Elysium.</p>
+        <p className="mt-2 text-[#4A6585]">Put nUSD to work. Pick a vault, deposit, and earn on Elysium.</p>
         <p className="mt-3 inline-flex items-center gap-2 text-sm text-[#4A6585]">
           <ShieldCheck className="w-4 h-4 text-[#0E6BC2]" />
           Vaults are not live yet — figures appear once contracts launch.

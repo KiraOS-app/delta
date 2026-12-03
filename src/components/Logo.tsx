@@ -1,5 +1,5 @@
 /**
- * RIVER mark + wordmark. The mark is a mask, so its color follows `markClass`
+ * NEREO mark + wordmark. The mark is a mask, so its color follows `markClass`
  * (a background-color utility) and stays crisp on any background.
  */
 export default function Logo({
@@ -29,7 +29,7 @@ export default function Logo({
           maskPosition: 'center',
         }}
       />
-      {showText && <span className={`text-xl tracking-tight ${textClass}`}>RIVER</span>}
+      {showText && <span className={`text-xl tracking-tight ${textClass}`}>NEREO</span>}
     </span>
   );
 }

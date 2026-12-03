@@ -18,7 +18,7 @@ export default function Navbar() {
       className="relative w-full flex items-center justify-between px-6 md:px-10 pt-6 md:pt-8"
     >
       {/* Logo (fixed width keeps desktop links centered) */}
-      <a href="/" aria-label="RIVER home" className="md:w-[150px]">
+      <a href="/" aria-label="NEREO home" className="md:w-[150px]">
         <Logo markClass="bg-[#8EE8F0]" textClass="text-white" />
       </a>
 

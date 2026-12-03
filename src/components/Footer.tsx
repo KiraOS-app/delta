@@ -2,13 +2,13 @@ import Logo from './Logo';
 
 const routes: Record<string, string> = {
   'Swap USDC': '/app/swap',
-  'Stake rUSD': '/app/stake',
+  'Stake nUSD': '/app/stake',
   'Smart Vaults': '/app/vault',
   Documentation: '/docs',
 };
 
 const columns = [
-  { title: 'Protocol', links: ['Swap USDC', 'Stake rUSD', 'Smart Vaults', 'Audits'] },
+  { title: 'Protocol', links: ['Swap USDC', 'Stake nUSD', 'Smart Vaults', 'Audits'] },
   { title: 'Developers', links: ['Documentation', 'SDK', 'GitHub', 'Bug Bounty'] },
   { title: 'Community', links: ['X / Twitter', 'Governance', 'Blog'] },
 ];
@@ -20,7 +20,7 @@ export default function Footer() {
         <div className="max-w-xs">
           <Logo markClass="bg-[#8EE8F0]" size="w-8 h-8" />
           <p className="mt-4 text-sm leading-relaxed text-[#4A6585]">
-            Stablecoin staking on Elysium — swap USDC to rUSD, stake it, and keep your
+            Stablecoin staking on Elysium — swap USDC to nUSD, stake it, and keep your
             capital flowing.
           </p>
         </div>
@@ -47,7 +47,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-[rgba(11,42,74,0.06)] py-6 text-xs text-[#4A6585]/60">
-        © {new Date().getFullYear()} RIVER. All rights reserved.
+        © {new Date().getFullYear()} NEREO. All rights reserved.
       </div>
     </footer>
   );

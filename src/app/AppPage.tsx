@@ -7,7 +7,7 @@ import VaultPanel from './VaultPanel';
 import { useWallet } from './useWallet';
 
 const copy: Record<'Portfolio', { title: string; body: string }> = {
-  Portfolio: { title: 'Portfolio', body: 'Your rUSD balance, staked positions and rewards.' },
+  Portfolio: { title: 'Portfolio', body: 'Your nUSD balance, staked positions and rewards.' },
 };
 
 // /app, /app/swap, /app/stake, /app/vault, /app/portfolio

@@ -69,7 +69,7 @@ export function useWallet() {
       setStep('signing');
       const nonce = crypto.getRandomValues(new Uint32Array(2)).join('');
       const message = [
-        'RIVER — verify wallet ownership',
+        'NEREO — verify wallet ownership',
         '',
         `Address: ${account}`,
         `Nonce: ${nonce}`,
