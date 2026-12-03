@@ -4,7 +4,7 @@ import { approveData, waitForTx } from '../app/montra';
 import { allowance } from '../app/nusd';
 import { getProvider, type Wallet } from '../app/useWallet';
 import { useVault } from '../app/useVault';
-import { addRewardsData, fmt18, setDepositsPausedData, to18 } from '../app/vault';
+import { addRewardsData, depositData, fmt18, setDepositsPausedData, to18 } from '../app/vault';
 import { Card } from './SimplePage';
 
 /** Owner tools for one vault: stream nUSD rewards in, pause/unpause new deposits. */
@@ -46,6 +46,22 @@ function VaultRow({ v, wallet, isOwner }: { v: (typeof VAULTS)[number]; wallet: 
       setAmount('');
     }, 'Rewards added — they vest over the next 7 days.');
 
+  const [rec, setRec] = useState('');
+  const recUnits = to18(rec);
+  // Owner re-enters a paused vault so unvested rewards flow back to them: unpause → deposit → pause, in one go.
+  const recover = () =>
+    act(async () => {
+      if (!recUnits || !wallet.address || !vault.stats) return;
+      const wasPaused = vault.stats.paused;
+      if ((await allowance(TOKENS.nUSD.address, wallet.address, v.address)) < recUnits) {
+        await send(TOKENS.nUSD.address, approveData(v.address, recUnits));
+      }
+      if (wasPaused) await send(v.address, setDepositsPausedData(false));
+      await send(v.address, depositData(recUnits, wallet.address));
+      if (wasPaused) await send(v.address, setDepositsPausedData(true));
+      setRec('');
+    }, 'Deposited and deposits paused again. Remaining rewards now vest to you.');
+
   const s = vault.stats;
   return (
     <li className="rounded-2xl bg-[#EEF5FB] px-4 py-4">
@@ -83,6 +99,26 @@ function VaultRow({ v, wallet, isOwner }: { v: (typeof VAULTS)[number]; wallet: 
               Add rewards
             </button>
           </div>
+          <div className="flex gap-2">
+            <input
+              inputMode="decimal"
+              placeholder="nUSD to deposit (owner)"
+              value={rec}
+              onChange={(e) => /^\d*\.?\d*$/.test(e.target.value.replace(',', '.')) && setRec(e.target.value.replace(',', '.'))}
+              className="w-full min-w-0 rounded-full bg-white px-4 py-2.5 text-[#0B2A4A] outline-none"
+            />
+            <button
+              type="button"
+              disabled={busy || !recUnits}
+              onClick={recover}
+              className="rounded-full bg-[#0B2A4A] px-4 text-sm text-white disabled:opacity-50 whitespace-nowrap"
+            >
+              Deposit &amp; re-pause
+            </button>
+          </div>
+          {vault.pos && vault.pos.shares > BigInt(0) && (
+            <p className="text-sm text-[#4A6585]">Your balance here: {fmt18(vault.pos.assets, 4)} nUSD</p>
+          )}
           <button
             type="button"
             disabled={busy || !s}
