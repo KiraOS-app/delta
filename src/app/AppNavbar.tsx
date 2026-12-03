@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, Check, Loader2, LogOut, Wallet } from 'lucide-react';
-import { shortAddr, useWallet } from './useWallet';
+import { shortAddr, type Wallet as WalletState } from './useWallet';
 
 const tabs = ['Swap', 'Stake', 'Portfolio'] as const;
 export type Tab = (typeof tabs)[number];
 
-export default function AppNavbar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
-  const w = useWallet();
+export default function AppNavbar({ tab, onTab, wallet: w }: { tab: Tab; onTab: (t: Tab) => void; wallet: WalletState }) {
   const [menu, setMenu] = useState(false);
   const busy = w.step === 'connecting' || w.step === 'signing';
 

@@ -109,4 +109,6 @@ export function useWallet() {
   return { address, step, error, wrongChain, connect, disconnect: reset, switchToElysium };
 }
 
+export type Wallet = ReturnType<typeof useWallet>;
+
 export const shortAddr = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
