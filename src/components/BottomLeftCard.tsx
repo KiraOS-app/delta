@@ -3,10 +3,11 @@ import { motion } from 'motion/react';
 import { Check, Copy } from 'lucide-react';
 import { TOKENS } from '../app/config';
 
-/** Hero card with the NEREO contract address (CA). Shows "Coming soon" until TOKENS.NEREO.address is set. */
+/** Hero card with the $NEREO contract address (CA). Hidden until TOKENS.NEREO.address is set at token launch. */
 export default function BottomLeftCard() {
   const ca = TOKENS.NEREO.address;
   const [copied, setCopied] = useState(false);
+  if (!ca) return null; // shown again automatically once the token address is filled in config.ts
 
   const copy = async () => {
     if (!ca) return;
