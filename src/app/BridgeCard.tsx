@@ -225,7 +225,6 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
     <div className="rounded-[2rem] bg-white p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
       <div className="px-4 pt-3 pb-4">
         <h1 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">Bridge</h1>
-        <p className="mt-1 text-sm text-[#4A6585]">Powered by Relay. Move USDC or gas between chains — Elysium by default.</p>
       </div>
 
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
