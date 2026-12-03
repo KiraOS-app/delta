@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { Layers, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { VAULTS, type Vault } from './config';
 import type { Wallet } from './useWallet';
 import { useVault } from './useVault';
@@ -52,9 +52,7 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex items-center justify-center w-11 h-11 rounded-2xl bg-linear-to-br from-[#0B2A4A] to-[#0E6BC2] text-[#8EE8F0]">
-            <Layers className="w-5 h-5" />
-          </span>
+          <img src="/tokens/nusd.png" alt="nUSD" className="w-11 h-11 rounded-full object-cover shrink-0" />
           <div>
             <h2 className="text-xl tracking-[-0.01em] text-[#0B2A4A]">{v.name}</h2>
             <p className="text-sm text-[#4A6585]">Deposit {v.asset}</p>
