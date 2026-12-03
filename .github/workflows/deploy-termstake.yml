@@ -1,0 +1,32 @@
+name: deploy nUSD fixed staking (Elysium)
+
+# Actions → "deploy nUSD fixed staking (Elysium)" → Run workflow.
+# Needs DEPLOYER_PRIVATE_KEY (a throwaway wallet with a little HYPE). Delete it after the run.
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: "Owner (your main wallet or Safe multisig)"
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Install libraries
+        run: forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.1.0 --no-git
+      - name: Test
+        run: forge test
+      - name: Deploy
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          OWNER: ${{ inputs.owner }}
+        run: |
+          forge script script/DeployTermStake.s.sol:DeployTermStake --rpc-url https://rpc.elysium.kinetiq.xyz --broadcast --private-key "$PRIVATE_KEY" 2>&1 | tee deploy.log
+          echo '### nUSD fixed staking deployed' >> "$GITHUB_STEP_SUMMARY"
+          grep -E "NereoTermStake|owner" deploy.log | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
