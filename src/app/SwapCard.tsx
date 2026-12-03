@@ -169,11 +169,9 @@ function TokenPicker({
         <div className="mt-3 overflow-y-auto overscroll-contain -mx-1 px-1">
           {base.length > 0 && (
             <>
-              <p className="px-3 pt-1 pb-1 text-xs text-[#4A6585]">NEREO & Elysium</p>
               <ul>{base.map((t) => <Row key={t.symbol} t={t} />)}</ul>
             </>
           )}
-          <p className="px-3 pt-3 pb-1 text-xs text-[#4A6585]">Montra</p>
           {loading && montra.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-[#4A6585]">
               <Loader2 className="inline w-4 h-4 animate-spin mr-2" />
