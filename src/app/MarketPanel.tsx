@@ -7,8 +7,8 @@ import { RefreshCw, Search } from 'lucide-react';
  * Docs: https://montramarkets.xyz/docs/api
  */
 const API = 'https://api.montramarkets.xyz';
-const LIMIT = 24; // Montra's default page size — served fastest
-const FRESH_MS = 30_000;
+const LIMIT = 20;
+const FRESH_MS = 0; // always revalidate; cached list only bridges the wait
 
 const SORTS = [
   { id: 'trending', label: 'Trending' },
@@ -29,6 +29,7 @@ type Token = {
   volume24hUsd?: number | null;
   change24hPct?: number | null;
   holders?: number | null;
+  launchedAt?: number | null;
   quote?: { symbol?: string } | null;
   graduation?: { stage?: string } | null;
 };
@@ -43,8 +44,9 @@ const fmtBig = (n: number) =>
 
 type Page = { tokens: Token[]; page: number; pages: number; at: number };
 const cache = new Map<string, Page>();
+// v2: page size changed to 20
 const inflight = new Map<string, Promise<Page>>();
-const CACHE_KEY = 'nereo-market-v1';
+const CACHE_KEY = 'nereo-market-v2';
 try {
   const saved = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? '{}') as Record<string, Page>;
   for (const [k, v] of Object.entries(saved)) cache.set(k, v);
@@ -177,7 +179,19 @@ export default function MarketPanel() {
     return () => clearTimeout(t);
   }, [q, tokens]);
 
-  const rows = useMemo(() => found ?? tokens, [found, tokens]);
+  // Montra ranks mcap/volume in each token's own quote asset (HYPE, KNTQ, …),
+  // so re-rank by the USD numbers shown in the table.
+  const ordered = useMemo(() => {
+    const by = (f: (t: Token) => number | null | undefined) =>
+      [...tokens].sort((a, b) => (f(b) ?? -Infinity) - (f(a) ?? -Infinity));
+    if (sort === 'mcap') return by((t) => t.marketCapUsd);
+    if (sort === 'volume') return by((t) => t.volume24hUsd);
+    if (sort === 'holders') return by((t) => t.holders);
+    if (sort === 'new') return by((t) => t.launchedAt);
+    return tokens; // trending: Montra's own order
+  }, [tokens, sort]);
+
+  const rows = useMemo(() => found ?? ordered, [found, ordered]);
   const searching = found !== null;
 
   return (
