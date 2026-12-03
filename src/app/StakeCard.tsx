@@ -73,11 +73,11 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
             aria-label={`Amount of ${token}`}
             className="w-full min-w-0 bg-transparent text-3xl md:text-4xl text-[#0B2A4A] outline-none placeholder:text-[#4A6585]/40"
           />
-          <div className="relative" ref={pickRef}>
+          <div className="relative shrink-0" ref={pickRef}>
             <button
               type="button"
               onClick={() => setPick((p) => !p)}
-              className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm hover:shadow"
+              className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm hover:shadow whitespace-nowrap"
             >
               <TokenIcon symbol={token} />
               {token}

@@ -27,7 +27,7 @@ function Select<T extends string | number>({
   onChange: (v: T) => void;
 }) {
   return (
-    <span className="relative inline-flex">
+    <span className="relative inline-flex shrink-0">
       <select
         aria-label={label}
         value={String(value)}

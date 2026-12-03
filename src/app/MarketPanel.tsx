@@ -239,65 +239,61 @@ export default function MarketPanel() {
       )}
 
       <div className="rounded-[2rem] bg-white p-2 md:p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-[#4A6585]">
-              <th className="px-3 md:px-4 py-3 font-normal">Token</th>
-              <th className="px-3 md:px-4 py-3 font-normal text-right">Price</th>
-              <th className="px-3 md:px-4 py-3 font-normal text-right">24h</th>
-              <th className="hidden sm:table-cell px-4 py-3 font-normal text-right">Volume</th>
-              <th className="hidden md:table-cell px-4 py-3 font-normal text-right">Mkt cap</th>
-              <th className="hidden lg:table-cell px-4 py-3 font-normal text-right">Holders</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((t) => {
-              const ch = t.change24hPct;
-              return (
-                <tr key={t.address} className="border-t border-[rgba(11,42,74,0.06)]">
-                  <td className="px-3 md:px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <TokenIcon t={t} />
-                      <div className="min-w-0">
-                        <span className="flex items-center gap-1.5 text-[#0B2A4A]">
-                          <span className="truncate max-w-[7rem] sm:max-w-[10rem]">{t.symbol}</span>
-                          {t.graduation?.stage === 'graduated' && (
-                            <span className="rounded-full bg-[#8EE8F0]/40 px-1.5 py-0.5 text-[10px] text-[#0B2A4A]">
-                              Graduated
-                            </span>
-                          )}
+        {/* Grid rows instead of a table so nothing gets cut on phones */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_7rem_5rem_6rem] md:grid-cols-[minmax(0,1fr)_7rem_5rem_6rem_6rem] lg:grid-cols-[minmax(0,1fr)_7rem_5rem_6rem_6rem_5rem] items-center gap-x-3 text-sm">
+          <div className="contents text-[#4A6585]">
+            <span className="px-3 md:px-4 py-3">Token</span>
+            <span className="px-3 md:px-4 py-3 text-right sm:hidden">Price / 24h</span>
+            <span className="hidden sm:block py-3 text-right">Price</span>
+            <span className="hidden sm:block py-3 text-right">24h</span>
+            <span className="hidden sm:block py-3 pr-4 md:pr-0 text-right">Volume</span>
+            <span className="hidden md:block py-3 pr-4 lg:pr-0 text-right">Mkt cap</span>
+            <span className="hidden lg:block py-3 pr-4 text-right">Holders</span>
+          </div>
+          {rows.map((t) => {
+            const ch = t.change24hPct;
+            const chCls = typeof ch !== 'number' ? 'text-[#4A6585]' : ch >= 0 ? 'text-emerald-600' : 'text-rose-600';
+            const chTxt = typeof ch === 'number' ? `${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%` : '—';
+            const price = typeof t.priceUsd === 'number' ? fmtPrice(t.priceUsd) : '—';
+            return (
+              <div key={t.address} className="contents">
+                <div className="flex items-center gap-3 min-w-0 px-3 md:px-4 py-3 border-t border-[rgba(11,42,74,0.06)]">
+                  <TokenIcon t={t} />
+                  <div className="min-w-0">
+                    <span className="flex items-center gap-1.5 text-[#0B2A4A] min-w-0">
+                      <span className="truncate">{t.symbol}</span>
+                      {t.graduation?.stage === 'graduated' && (
+                        <span className="shrink-0 rounded-full bg-[#8EE8F0]/40 px-1.5 py-0.5 text-[10px] text-[#0B2A4A]">
+                          Graduated
                         </span>
-                        <span className="block text-xs text-[#4A6585] truncate max-w-[7rem] sm:max-w-[12rem]">
-                          {t.name}
-                          {t.quote?.symbol ? ` · ${t.quote.symbol}` : ''}
-                        </span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-3 md:px-4 py-3 text-right text-[#0B2A4A] whitespace-nowrap">
-                    {typeof t.priceUsd === 'number' ? fmtPrice(t.priceUsd) : '—'}
-                  </td>
-                  <td
-                    className={`px-3 md:px-4 py-3 text-right whitespace-nowrap ${
-                      typeof ch !== 'number' ? 'text-[#4A6585]' : ch >= 0 ? 'text-emerald-600' : 'text-rose-600'
-                    }`}
-                  >
-                    {typeof ch === 'number' ? `${ch >= 0 ? '+' : ''}${ch.toFixed(1)}%` : '—'}
-                  </td>
-                  <td className="hidden sm:table-cell px-4 py-3 text-right text-[#0B2A4A] whitespace-nowrap">
-                    {typeof t.volume24hUsd === 'number' ? fmtBig(t.volume24hUsd) : '—'}
-                  </td>
-                  <td className="hidden md:table-cell px-4 py-3 text-right text-[#0B2A4A] whitespace-nowrap">
-                    {typeof t.marketCapUsd === 'number' ? fmtBig(t.marketCapUsd) : '—'}
-                  </td>
-                  <td className="hidden lg:table-cell px-4 py-3 text-right text-[#0B2A4A] whitespace-nowrap">
-                    {typeof t.holders === 'number' ? t.holders.toLocaleString('en-US') : '—'}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                      )}
+                    </span>
+                    <span className="block text-xs text-[#4A6585] truncate">
+                      {t.name}
+                      {t.quote?.symbol ? ` · ${t.quote.symbol}` : ''}
+                    </span>
+                  </div>
+                </div>
+                {/* phone: price over change */}
+                <div className="sm:hidden px-3 py-3 text-right whitespace-nowrap self-stretch flex flex-col justify-center border-t border-[rgba(11,42,74,0.06)]">
+                  <span className="text-[#0B2A4A]">{price}</span>
+                  <span className={`text-xs ${chCls}`}>{chTxt}</span>
+                </div>
+                <span className="hidden sm:flex self-stretch items-center justify-end py-3 text-[#0B2A4A] whitespace-nowrap border-t border-[rgba(11,42,74,0.06)]">{price}</span>
+                <span className={`hidden sm:flex self-stretch items-center justify-end py-3 whitespace-nowrap border-t border-[rgba(11,42,74,0.06)] ${chCls}`}>{chTxt}</span>
+                <span className="hidden sm:flex self-stretch items-center justify-end py-3 pr-4 md:pr-0 text-[#0B2A4A] whitespace-nowrap border-t border-[rgba(11,42,74,0.06)]">
+                  {typeof t.volume24hUsd === 'number' ? fmtBig(t.volume24hUsd) : '—'}
+                </span>
+                <span className="hidden md:flex self-stretch items-center justify-end py-3 pr-4 lg:pr-0 text-[#0B2A4A] whitespace-nowrap border-t border-[rgba(11,42,74,0.06)]">
+                  {typeof t.marketCapUsd === 'number' ? fmtBig(t.marketCapUsd) : '—'}
+                </span>
+                <span className="hidden lg:flex self-stretch items-center justify-end py-3 pr-4 text-[#0B2A4A] whitespace-nowrap border-t border-[rgba(11,42,74,0.06)]">
+                  {typeof t.holders === 'number' ? t.holders.toLocaleString('en-US') : '—'}
+                </span>
+              </div>
+            );
+          })}
+        </div>
 
         {state === 'loading' && rows.length === 0 && (
           <div className="divide-y divide-[rgba(11,42,74,0.06)]">

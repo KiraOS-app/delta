@@ -96,11 +96,11 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
             className="w-full min-w-0 bg-transparent text-3xl md:text-4xl text-[#0B2A4A] outline-none placeholder:text-[#4A6585]/40"
             aria-label={`Amount of ${from}`}
           />
-          <div className="relative" ref={pickRef}>
+          <div className="relative shrink-0" ref={pickRef}>
             <button
               type="button"
               onClick={() => setPick((p) => !p)}
-              className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm hover:shadow"
+              className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm hover:shadow whitespace-nowrap"
             >
               <TokenIcon symbol={from} />
               {from}
@@ -149,7 +149,7 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
           <span className={`w-full text-3xl md:text-4xl truncate ${out !== null ? 'text-[#0B2A4A]' : 'text-[#4A6585]/40'}`}>
             {out !== null ? fmt(out) : '0.00'}
           </span>
-          <span className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm">
+          <span className="shrink-0 flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm whitespace-nowrap">
             <TokenIcon symbol="nUSD" />
             nUSD
           </span>
