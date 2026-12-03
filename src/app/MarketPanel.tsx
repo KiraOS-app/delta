@@ -7,7 +7,8 @@ import { RefreshCw, Search } from 'lucide-react';
  * Docs: https://montramarkets.xyz/docs/api
  */
 const API = 'https://api.montramarkets.xyz';
-const LIMIT = 50;
+const LIMIT = 24; // Montra's default page size — served fastest
+const FRESH_MS = 30_000;
 
 const SORTS = [
   { id: 'trending', label: 'Trending' },
@@ -40,10 +41,57 @@ const fmtPrice = (n: number) => {
 const fmtBig = (n: number) =>
   n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${n.toFixed(0)}`;
 
-const pickList = (j: any): Token[] => {
+type Page = { tokens: Token[]; page: number; pages: number; at: number };
+const cache = new Map<string, Page>();
+const inflight = new Map<string, Promise<Page>>();
+const CACHE_KEY = 'nereo-market-v1';
+try {
+  const saved = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? '{}') as Record<string, Page>;
+  for (const [k, v] of Object.entries(saved)) cache.set(k, v);
+} catch {
+  /* storage unavailable */
+}
+const persist = () => {
+  try {
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(cache)));
+  } catch {
+    /* ignore */
+  }
+};
+
+/** Fetch one page of Montra tokens; shared by prefetch and the panel, deduped. */
+export function fetchMontraPage(sort: string, page = 1): Promise<Page> {
+  const key = `${sort}:${page}`;
+  const running = inflight.get(key);
+  if (running) return running;
+  const p = fetch(`${API}/api/tokens?sort=${sort}&limit=${LIMIT}&page=${page}`)
+    .then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    })
+    .then((j) => {
+      const out: Page = { tokens: pickList(j), page: j.page ?? page, pages: j.pages ?? page, at: Date.now() };
+      if (page === 1) {
+        cache.set(sort, out);
+        persist();
+      }
+      return out;
+    })
+    .finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  return p;
+}
+
+/** Warm the default list as soon as /app opens. */
+export function prefetchMarket() {
+  const c = cache.get('trending');
+  if (!c || Date.now() - c.at > FRESH_MS) fetchMontraPage('trending').catch(() => {});
+}
+
+function pickList(j: any): Token[] {
   const arr = Array.isArray(j) ? j : j?.tokens ?? j?.results ?? j?.data ?? j?.items ?? [];
   return Array.isArray(arr) ? arr.filter((t: any) => t && t.address && t.symbol) : [];
-};
+}
 
 function TokenIcon({ t }: { t: Token }) {
   const [broken, setBroken] = useState(false);
@@ -66,35 +114,42 @@ function TokenIcon({ t }: { t: Token }) {
 
 export default function MarketPanel() {
   const [sort, setSort] = useState<Sort>('trending');
-  const [tokens, setTokens] = useState<Token[]>([]);
-  const [page, setPage] = useState(0);
-  const [pages, setPages] = useState(1);
-  const [total, setTotal] = useState<number | null>(null);
-  const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
+  const initial = cache.get('trending');
+  const [tokens, setTokens] = useState<Token[]>(initial?.tokens ?? []);
+  const [page, setPage] = useState(initial?.page ?? 0);
+  const [pages, setPages] = useState(initial?.pages ?? 1);
+  const [state, setState] = useState<'loading' | 'ok' | 'error'>(initial ? 'ok' : 'loading');
   const [q, setQ] = useState('');
   const [found, setFound] = useState<Token[] | null>(null);
   const reqId = useRef(0);
 
-  const load = useCallback(async (s: Sort, p: number, append: boolean) => {
+  const load = useCallback(async (s: Sort, p: number, append: boolean, force = false) => {
     const id = ++reqId.current;
-    setState('loading');
+    // show cached first page instantly, refresh in the background if stale
+    const cached = !append ? cache.get(s) : undefined;
+    if (cached) {
+      setTokens(cached.tokens);
+      setPage(cached.page);
+      setPages(cached.pages);
+      setState('ok');
+      if (!force && Date.now() - cached.at < FRESH_MS) return;
+    } else {
+      setState('loading');
+      if (!append) setTokens([]);
+    }
     try {
-      const r = await fetch(`${API}/api/tokens?sort=${s}&limit=${LIMIT}&page=${p}`);
-      if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json();
+      const res = await fetchMontraPage(s, p);
       if (id !== reqId.current) return;
-      const list = pickList(j);
       setTokens((prev) => {
-        if (!append) return list;
+        if (!append) return res.tokens;
         const seen = new Set(prev.map((t) => t.address));
-        return [...prev, ...list.filter((t) => !seen.has(t.address))];
+        return [...prev, ...res.tokens.filter((t) => !seen.has(t.address))];
       });
-      setPage(j.page ?? p);
-      setPages(j.pages ?? p);
-      setTotal(typeof j.total === 'number' ? j.total : null);
+      setPage(res.page);
+      setPages(res.pages);
       setState('ok');
     } catch {
-      if (id === reqId.current) setState('error');
+      if (id === reqId.current && !cached) setState('error');
     }
   }, []);
 
@@ -130,9 +185,6 @@ export default function MarketPanel() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-2 pb-1">
         <div>
           <h1 className="text-3xl md:text-4xl tracking-[-0.02em] text-[#0B2A4A]">Market</h1>
-          <p className="mt-2 text-[#4A6585]">
-            Every token on Montra{total !== null ? ` · ${total.toLocaleString('en-US')} tokens` : ''}
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <label className="flex flex-1 sm:w-60 items-center gap-2 rounded-full bg-white px-4 py-2.5 shadow-sm">
@@ -146,7 +198,7 @@ export default function MarketPanel() {
           </label>
           <button
             type="button"
-            onClick={() => load(sort, 1, false)}
+            onClick={() => load(sort, 1, false, true)}
             aria-label="Refresh"
             className="flex items-center justify-center w-11 h-11 rounded-full bg-white text-[#4A6585] shadow-sm hover:text-[#0B2A4A] shrink-0"
           >
@@ -234,7 +286,19 @@ export default function MarketPanel() {
         </table>
 
         {state === 'loading' && rows.length === 0 && (
-          <p className="px-4 py-8 text-center text-sm text-[#4A6585]">Loading Montra tokens…</p>
+          <div className="divide-y divide-[rgba(11,42,74,0.06)]">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 px-3 md:px-4 py-3 animate-pulse">
+                <span className="w-8 h-8 rounded-full bg-[#EEF5FB]" />
+                <span className="flex-1 space-y-1.5">
+                  <span className="block h-3 w-20 rounded bg-[#EEF5FB]" />
+                  <span className="block h-2.5 w-32 rounded bg-[#EEF5FB]" />
+                </span>
+                <span className="h-3 w-16 rounded bg-[#EEF5FB]" />
+                <span className="h-3 w-12 rounded bg-[#EEF5FB]" />
+              </div>
+            ))}
+          </div>
         )}
         {state === 'error' && (
           <p className="px-4 py-8 text-center text-sm text-[#4A6585]">

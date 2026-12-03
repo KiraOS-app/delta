@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, CheckCircle2, ChevronDown, Loader2 } from 'lucide-react';
+import { ArrowDown, CheckCircle2, ChevronDown, Loader2 } from 'lucide-react';
 import { BRIDGE_CHAINS, ELYSIUM_USDC, NATIVE } from './config';
 import { ELYSIUM_CHAIN_ID, type Wallet } from './useWallet';
 
@@ -141,7 +141,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
         for (const item of step.items) {
           if (item.status === 'complete') continue;
           if (step.kind !== 'transaction') {
-            throw new Error('This route needs a signature step. Finish it on relay.link.');
+            throw new Error('This route is not supported here yet. Try another amount or chain.');
           }
           const d = item.data;
           setRun({ state: 'working', msg: step.id === 'approve' ? 'Approve in wallet…' : 'Confirm in wallet…' });
@@ -170,7 +170,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
                 .catch(() => ({}));
               if (s.status === 'success') break;
               if (s.status === 'failure' || s.status === 'refund') throw new Error(`Relay reported ${s.status}.`);
-              if (Date.now() - started > 10 * 60_000) throw new Error('Still pending — check the status on relay.link.');
+              if (Date.now() - started > 10 * 60_000) throw new Error('Still pending. Funds usually arrive soon — check your wallet on Elysium.');
             }
           }
         }
@@ -185,10 +185,6 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       setRun({ state: 'error', msg: e?.code === 4001 ? 'Request rejected in wallet.' : e?.message ?? 'Bridge failed.' });
     }
   }
-
-  const relayLink = `https://relay.link/bridge/elysium?fromChainId=${chainId}${asset === 'USDC' ? '&currency=usdc' : ''}${
-    amount ? `&amount=${amount}` : ''
-  }`;
 
   let cta: { label: string; disabled: boolean; onClick?: () => void };
   if (!connected) cta = { label: busy ? 'Verify in wallet…' : 'Connect Wallet', disabled: busy, onClick: wallet.connect };
@@ -308,14 +304,6 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       )}
       {run.state === 'error' && <p className="mt-3 text-center text-sm text-rose-600">{run.msg}</p>}
 
-      <a
-        href={relayLink}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-3 mb-1 flex items-center justify-center gap-1 text-xs text-[#4A6585] hover:text-[#0B2A4A]"
-      >
-        Open this route on relay.link <ArrowUpRight className="w-3.5 h-3.5" />
-      </a>
     </div>
   );
 }

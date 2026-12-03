@@ -4,7 +4,7 @@ import AppNavbar, { tabs, type Tab } from './AppNavbar';
 import SwapCard from './SwapCard';
 import StakeCard from './StakeCard';
 import VaultPanel from './VaultPanel';
-import MarketPanel from './MarketPanel';
+import MarketPanel, { prefetchMarket } from './MarketPanel';
 import BridgeCard from './BridgeCard';
 import { useWallet } from './useWallet';
 
@@ -21,6 +21,10 @@ const tabFromPath = (): Tab => {
 export default function AppPage() {
   const [tab, setTab] = useState<Tab>(tabFromPath);
   const wallet = useWallet();
+
+  useEffect(() => {
+    prefetchMarket();
+  }, []);
 
   useEffect(() => {
     const onPop = () => setTab(tabFromPath());
