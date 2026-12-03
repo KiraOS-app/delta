@@ -21,7 +21,7 @@ const item = {
 
 export default function Hero() {
   return (
-    <div className="w-full h-screen flex items-center justify-center p-3 md:p-5 bg-[#f0f0f0]">
+    <div className="w-full h-screen min-h-[640px] flex items-center justify-center p-3 md:p-5 bg-[#f0f0f0]">
       <section className="relative w-full max-w-[1536px] h-full rounded-[1.5rem] md:rounded-[3rem] overflow-hidden flex flex-col items-center group">
         <video
           className="absolute inset-0 w-full h-full object-cover"
@@ -39,7 +39,7 @@ export default function Hero() {
             variants={container}
             initial="hidden"
             animate="show"
-            className="flex flex-col items-center text-center px-6 mt-16 md:mt-24 max-w-3xl"
+            className="flex flex-col items-center text-center px-6 mt-16 md:mt-24 [@media(max-height:700px)]:mt-8 max-w-3xl"
           >
             <motion.div variants={item}>
               <HeroBadge />
