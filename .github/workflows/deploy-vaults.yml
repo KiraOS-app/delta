@@ -1,0 +1,38 @@
+name: deploy nUSD vaults (Elysium)
+
+# Run by hand from GitHub (works from a phone): Actions → "deploy nUSD vaults (Elysium)" → Run workflow.
+# Needs the repository secret DEPLOYER_PRIVATE_KEY: a FRESH wallet holding only a little HYPE for gas.
+# The owner you enter owns the vaults straight away; delete the secret after the run.
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: "Owner of both vaults (your main wallet or Safe multisig)"
+        required: true
+      boost_days:
+        description: "Boost vault lock period in days"
+        required: false
+        default: "30"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Install libraries
+        run: forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.1.0 --no-git
+      - name: Test
+        run: forge test
+      - name: Deploy
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          OWNER: ${{ inputs.owner }}
+          BOOST_DAYS: ${{ inputs.boost_days }}
+        run: |
+          forge script script/DeployVaults.s.sol:DeployVaults --rpc-url https://rpc.elysium.kinetiq.xyz --broadcast --private-key "$PRIVATE_KEY" 2>&1 | tee deploy.log
+          echo '### nUSD vaults deployed' >> "$GITHUB_STEP_SUMMARY"
+          grep -E "Vault|owner" deploy.log | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
