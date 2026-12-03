@@ -51,11 +51,11 @@ export default function Features() {
             className="pointer-events-none absolute -right-16 top-1/2 -translate-y-1/2 w-[28rem] h-[28rem] opacity-[0.08] text-white transition-transform duration-700 ease-out group-hover:scale-110"
           />
           <h3 className="relative max-w-xs text-3xl md:text-4xl leading-[1.05] tracking-[-0.02em] text-white">
-            Unlock the liquidity of your staked assets
+            Put your stablecoins on a fixed rate
           </h3>
           <p className="relative max-w-sm text-white/75 leading-relaxed">
-            Swap USDC into nUSD, stake it, and your position keeps earning — without locking
-            your capital away.
+            Swap USDC into nUSD 1:1, pick 7 or 30 days, and know exactly what you'll earn
+            before you confirm.
           </p>
         </motion.article>
 
@@ -71,11 +71,11 @@ export default function Features() {
             className="pointer-events-none absolute -bottom-20 -right-10 w-[26rem] h-[26rem] opacity-[0.14] text-white transition-transform duration-700 ease-out group-hover:scale-105"
           />
           <h3 className="relative text-3xl md:text-4xl tracking-[-0.02em] text-white">
-            Real-time Yields
+            Interest locked in up front
           </h3>
           <p className="relative max-w-md text-white/85 leading-relaxed">
-            Rewards accrue every block and stream straight to your balance — no epochs to wait
-            out, no manual claims.
+            The full interest for your term is set aside the moment you stake. When the term
+            ends, principal and interest come back together.
           </p>
         </motion.article>
 

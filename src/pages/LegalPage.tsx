@@ -51,7 +51,7 @@ function Terms() {
       <H>6. No warranty</H>
       <P>
         The Interface is provided "as is" and "as available", without warranties of any kind. Features may change, pause or
-        stop at any time. Rates shown, including staking APR and vault APY, are variable and not guaranteed.
+        stop at any time. A staking rate is fixed for a position once it is opened, but rates for new stakes can change, and payment depends on the smart contracts working as intended.
       </P>
       <H>7. Limitation of liability</H>
       <P>
@@ -115,8 +115,12 @@ function Risk() {
         nUSD and USDC are designed to track the US dollar, but stablecoins can lose their peg because of market stress,
         collateral problems or issuer actions.
       </P>
-      <H>Variable rates</H>
-      <P>Staking APR and vault APY change over time and can drop to zero. Past or displayed rates do not guarantee future returns.</P>
+      <H>Rates and lock periods</H>
+      <P>
+        nUSD staking pays a fixed rate for a fixed term, set aside from a treasury-funded reserve when you stake. Staked nUSD
+        cannot be withdrawn before the term ends. Rates for new stakes can change or go to zero, and new stakes are refused
+        when the reserve runs out.
+      </P>
       <H>Market and liquidity risk</H>
       <P>
         Token prices, especially new tokens on Elysium, can move fast and fall to zero. Thin liquidity can cause high price

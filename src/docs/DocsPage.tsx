@@ -10,9 +10,6 @@ const P = ({ children }: { children: ReactNode }) => (
 const Li = ({ children }: { children: ReactNode }) => (
   <li className="pl-1 text-[#4A6585] leading-relaxed">{children}</li>
 );
-const Code = ({ children }: { children: ReactNode }) => (
-  <code className="rounded-md bg-[#EEF5FB] px-1.5 py-0.5 text-[0.9em] text-[#0B2A4A]">{children}</code>
-);
 
 const sections: Section[] = [
   {
@@ -25,8 +22,8 @@ const sections: Section[] = [
           NEREO dollar — and put it to work by staking it or depositing it into a Smart Vault.
         </P>
         <P>
-          NEREO is in pre-launch. The app at <Code>/app</Code> is live as a preview, but contracts are not
-          deployed yet, so no swap, stake or deposit can be sent.
+          nUSD, the USDC ↔ nUSD minter and fixed-rate staking are live on Elysium. The NRO token is not live yet.
+          Contracts have had an internal review and automated testing, not an independent audit yet.
         </P>
       </>
     ),
@@ -41,12 +38,14 @@ const sections: Section[] = [
           also be swapped into nUSD at its market price.
         </Li>
         <Li>
-          <strong className="text-[#0B2A4A]">Stake.</strong> Stake nUSD or NRO to earn rewards. Unstake any time
-          unless a pool states a lock period.
+          <strong className="text-[#0B2A4A]">Stake.</strong> Stake nUSD for 7 days (3.70% APY) or 30 days (5.50%
+          APY). The interest for your whole term is set aside the moment you stake. When the term ends, withdraw
+          principal plus interest; interest stops after that, so restake to keep earning.
         </Li>
         <Li>
-          <strong className="text-[#0B2A4A]">Vaults.</strong> Deposit nUSD into a Smart Vault for a packaged
-          strategy. Each vault shows its risk level, APY and TVL.
+          <strong className="text-[#0B2A4A]">Vaults.</strong> The 7-Day and 30-Day Vaults are the same fixed-rate
+          staking, shown as vaults. Stakes are refused if the treasury-funded reward reserve can't cover their
+          interest, so every accepted stake is fully paid for.
         </Li>
       </ol>
     ),
@@ -58,8 +57,8 @@ const sections: Section[] = [
       <div className="mt-4">
         <div className="grid gap-2 sm:grid-cols-3">
           {[
-            ['nUSD', "NEREO's USD stablecoin", 'Stake, deposit into vaults'],
-            ['NRO', 'NEREO protocol token', 'Stake, swap into nUSD'],
+            ['nUSD', "NEREO's USD stablecoin", 'Stake for 7 or 30 days'],
+            ['NRO', 'NEREO protocol token (not live)', 'Staking and governance, later'],
             ['USDC', 'USD Coin on Elysium', 'Swap into nUSD'],
           ].map(([sym, what, use]) => (
             <div key={sym} className="rounded-2xl bg-[#EEF5FB] px-4 py-3">
@@ -73,6 +72,7 @@ const sections: Section[] = [
           {[
             ['nUSD token', '0xb3F9C2Ee8387Aee6046a32F8d46770135bb85B13'],
             ['nUSD minter (USDC ↔ nUSD)', '0xBA1EF12A530B674E42bA09df99524Ee66bD916F5'],
+            ['nUSD staking (fixed rate, 7 / 30 days)', '0x5e23f6D488fa7703D0eC7eA4304a5Ff669E3D541'],
             ['USDC (Elysium)', '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65'],
           ].map(([k, v]) => (
             <div key={k} className="rounded-2xl bg-[#EEF5FB] px-4 py-3">
@@ -81,7 +81,7 @@ const sections: Section[] = [
             </div>
           ))}
         </div>
-        <P>Only trust addresses listed on this page. NRO, staking and vault contracts will be added here when they launch.</P>
+        <P>Only trust addresses listed on this page. The NRO contract will be added here when it launches.</P>
       </div>
     ),
   },
@@ -141,10 +141,11 @@ const sections: Section[] = [
     body: (
       <div className="mt-4 space-y-3">
         {[
-          ['When does NEREO launch?', 'Launch timing will be announced on X at @nereofi (x.com/nereofi).'],
+          ['Is NEREO live?', 'Yes: nUSD, the minter and fixed-rate staking are live on Elysium. NRO launch news goes out on X at @nereofi.'],
           ['Is nUSD always worth $1?', 'nUSD is designed to track USD, and USDC swaps into nUSD at 1:1.'],
-          ['Is the nUSD rate fixed?', 'No. Rates are variable and may change with market conditions. They are not guaranteed.'],
-          ['Why is TVL empty?', 'TVL shows real numbers only once contracts are live.'],
+          ['Is the staking rate fixed?', 'Yes, for each stake: the rate and interest are locked when you stake. Rates for new stakes can change.'],
+          ['Can I unstake early?', 'No. Principal and interest unlock together at the end of the 7- or 30-day term.'],
+          ['Where does the interest come from?', 'From a reward reserve the NEREO treasury funds. Your interest is moved out of it and set aside when you stake.'],
         ].map(([q, a]) => (
           <details key={q} className="group rounded-2xl bg-[#EEF5FB] px-5 py-4">
             <summary className="cursor-pointer list-none flex justify-between gap-4 text-[#0B2A4A]">

@@ -60,11 +60,24 @@ export default function EconomicsPage() {
       </Card>
 
       <Card>
-        <Status>Coming soon</Status>
-        <h2 className="mt-4 text-2xl tracking-[-0.02em] text-[#0B2A4A]">Yield and NRO</h2>
+        <Status>Live</Status>
+        <h2 className="mt-4 text-2xl tracking-[-0.02em] text-[#0B2A4A]">Where staking yield comes from</h2>
         <p className="mt-3 text-[#4A6585] leading-relaxed">
-          nUSD staking, Smart Vaults and the NRO token are not live yet. How yield is generated, how rewards are paid and the
-          NRO supply will be published here before they launch.
+          nUSD staking pays a fixed rate: 3.70% APY for 7 days or 5.50% APY for 30 days. Interest is paid from a reward
+          reserve funded by the NEREO treasury, not from other users' deposits. When you stake, the full interest for your
+          term is moved out of that reserve and set aside for you; if the reserve can't cover it, the stake is refused.
+        </p>
+        <p className="mt-3 text-[#4A6585] leading-relaxed">
+          The rate you stake at never changes during your term. NEREO can change rates for new stakes, and can pause new
+          stakes, but cannot stop a matured withdrawal or touch staked nUSD.
+        </p>
+      </Card>
+
+      <Card>
+        <Status>Coming soon</Status>
+        <h2 className="mt-4 text-2xl tracking-[-0.02em] text-[#0B2A4A]">NRO</h2>
+        <p className="mt-3 text-[#4A6585] leading-relaxed">
+          The NRO token is not live yet. Its supply, distribution and role will be published here before launch.
         </p>
       </Card>
     </SimplePage>

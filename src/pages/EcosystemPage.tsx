@@ -7,8 +7,8 @@ const PRODUCTS = [
   { name: 'Swap', href: '/app/swap', live: true, text: 'Swap USDC into nUSD 1:1, or trade Elysium tokens against HYPE and KNTQ.' },
   { name: 'Bridge', href: '/app/bridge', live: true, text: 'Move USDC or gas between Elysium and other EVM networks.' },
   { name: 'Portfolio', href: '/app/portfolio', live: true, text: 'See your balances on Elysium in one place.' },
-  { name: 'Stake', href: '/app/stake', live: false, text: 'Stake nUSD or NRO for rewards.' },
-  { name: 'Smart Vaults', href: '/app/vault', live: false, text: 'Deposit nUSD into packaged yield strategies.' },
+  { name: 'Stake', href: '/app/stake', live: true, text: 'Stake nUSD at a fixed rate for 7 or 30 days. NRO staking comes with NRO.' },
+  { name: 'Smart Vaults', href: '/app/vault', live: true, text: 'Fixed-term nUSD vaults: 7-day and 30-day, rate locked at deposit.' },
 ];
 
 const TOKENS = [

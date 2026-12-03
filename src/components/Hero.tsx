@@ -52,8 +52,8 @@ export default function Hero() {
               variants={item}
               className="mt-6 max-w-xl text-base md:text-lg leading-relaxed text-white/90 drop-shadow-[0_1px_12px_rgba(11,42,74,0.4)]"
             >
-              Swap USDC to nUSD on Elysium, stake it in Smart Vaults, and keep your capital
-              in motion — stable yield that flows wherever your strategy goes.
+              Swap USDC to nUSD on Elysium and stake it at a fixed rate — 7 or 30 days, with
+              your interest set aside the moment you stake.
             </motion.p>
           </motion.div>
         </div>
