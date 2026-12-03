@@ -5,18 +5,18 @@
  * the Swap panel works as a preview: quotes show, but the Swap button stays
  * disabled and no transaction is ever sent.
  */
-export type TokenSymbol = 'USDC' | 'NRO' | 'nUSD';
+export type TokenSymbol = 'USDC' | 'NEREO' | 'nUSD';
 
 export const TOKENS: Record<TokenSymbol, { name: string; address: string; decimals: number }> = {
   USDC: { name: 'USD Coin (Elysium)', address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', decimals: 6 },
-  NRO: { name: 'NEREO token', address: '', decimals: 18 },
+  NEREO: { name: 'NEREO token', address: '', decimals: 18 },
   nUSD: { name: 'NEREO USD', address: '0xb3f9c2ee8387aee6046a32f8d46770135bb85b13', decimals: 18 },
 };
 
 /** Price of 1 unit of each input token in nUSD. null = no price yet. */
-export const RATES: Record<'USDC' | 'NRO', number | null> = {
+export const RATES: Record<'USDC' | 'NEREO', number | null> = {
   USDC: 1, // USDC → nUSD is 1:1
-  NRO: null, // set once NRO has a market price / oracle
+  NEREO: null, // set once NEREO has a market price / oracle
 };
 
 export const SWAP_FEE_BPS = 0; // e.g. 10 = 0.10%

@@ -75,9 +75,9 @@ export default function EconomicsPage() {
 
       <Card>
         <Status>Coming soon</Status>
-        <h2 className="mt-4 text-2xl tracking-[-0.02em] text-[#0B2A4A]">NRO</h2>
+        <h2 className="mt-4 text-2xl tracking-[-0.02em] text-[#0B2A4A]">NEREO</h2>
         <p className="mt-3 text-[#4A6585] leading-relaxed">
-          The NRO token is not live yet. Its supply, distribution and role will be published here before launch.
+          The $NEREO token is not live yet. Its supply, distribution and role will be published here before launch.
         </p>
       </Card>
     </SimplePage>

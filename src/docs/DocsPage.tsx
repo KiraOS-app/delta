@@ -95,7 +95,7 @@ const sections: Section[] = [
             ['Market, token pages, trading', 'Live', 'App → Market, App → Swap'],
             ['Bridge', 'Live', 'App → Bridge'],
             ['Portfolio', 'Live', 'App → Portfolio'],
-            ['NRO token and NRO staking', 'Coming soon', '—'],
+            ['$NEREO token and $NEREO staking', 'Coming soon', '—'],
             ['Governance', 'Planned', '/governance'],
           ]}
         />
@@ -233,8 +233,8 @@ const sections: Section[] = [
           NEREO can change the rate of a term, switch a term off or pause new stakes. None of this affects stakes that are
           already open: your rate and interest are fixed the moment you stake.
         </P>
-        <H3>NRO staking</H3>
-        <P>NRO staking opens with the NRO token. Its terms will be published here first.</P>
+        <H3>$NEREO staking</H3>
+        <P>$NEREO staking opens with the $NEREO token. Its terms will be published here first.</P>
       </>
     ),
   },
@@ -322,7 +322,7 @@ const sections: Section[] = [
         </div>
         <P>
           Owner of all NEREO contracts: <Addr a="0x323f50fa12ef80C44Da74854BB3e53617d664620" />. The plan is to move
-          ownership to a multisig. The NRO contract will be added here when it launches.
+          ownership to a multisig. The $NEREO contract will be added here when it launches.
         </P>
         <P>
           Source code, tests and deploy scripts:{' '}
@@ -472,7 +472,7 @@ const sections: Section[] = [
     body: (
       <div className="mt-4 space-y-3">
         {[
-          ['Is NEREO live?', 'Yes. nUSD, the minter and fixed-rate staking are live on Elysium. The NRO token is not live yet; launch news goes out on X at @nereofi.'],
+          ['Is NEREO live?', 'Yes. nUSD, the minter and fixed-rate staking are live on Elysium. The $NEREO token is not live yet; launch news goes out on X at @nereofi.'],
           ['Is nUSD always worth $1?', 'nUSD is designed to track the dollar and can always be swapped for USDC 1:1 (minus any redeem fee) while redeeming is not paused. Its value depends on USDC.'],
           ['Is the staking rate fixed?', 'Yes, for each stake. Your rate and interest are locked when you stake. Rates for new stakes can change.'],
           ['Can I unstake early?', 'No. Principal and interest unlock together at the end of the 7- or 30-day term.'],

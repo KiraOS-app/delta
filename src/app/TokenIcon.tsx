@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Token icons. nUSD/NRO ship with the site; USDC and HYPE load standard icons;
+ * Token icons. nUSD/NEREO ship with the site; USDC and HYPE load standard icons;
  * KNTQ (Kinetiq) is looked up once from Relay's token list (HyperEVM listing).
  * Anything missing falls back to a coloured initial badge.
  */
 const ICONS: Record<string, string> = {
   nUSD: '/tokens/nusd.png',
-  NRO: '/tokens/nro.png',
+  NEREO: '/tokens/nro.png',
   HYPE: 'https://assets.relay.link/icons/999/light.png', // Hyperliquid mark, from Relay's chain icons
   USDC: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/logo.png',
 };
@@ -59,7 +59,7 @@ function lookupLogo(symbol: string): Promise<string | null> {
 const FALLBACK: Record<string, { bg: string; label: string }> = {
   nUSD: { bg: 'bg-linear-to-br from-[#0E6BC2] to-[#3FC6EA]', label: 'n$' },
   USDC: { bg: 'bg-[#2775CA]', label: '$' },
-  NRO: { bg: 'bg-[#D4A64A]', label: 'N' },
+  NEREO: { bg: 'bg-[#D4A64A]', label: 'N' },
   HYPE: { bg: 'bg-[#0B2A4A]', label: 'H' },
   KNTQ: { bg: 'bg-[#0B2A4A]', label: 'K' },
 };

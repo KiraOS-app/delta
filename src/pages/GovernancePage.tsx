@@ -3,7 +3,7 @@ import SimplePage, { Card, FollowX, Status } from './SimplePage';
 const steps = [
   ['Discuss', 'Ideas are shared and refined in public before anything goes to a vote.'],
   ['Propose', 'A formal proposal lays out the change, its reasoning and its risks.'],
-  ['Vote', 'NRO holders vote on the proposal during a fixed voting window.'],
+  ['Vote', '$NEREO holders vote on the proposal during a fixed voting window.'],
   ['Execute', 'Approved changes are applied on-chain after a safety delay.'],
 ];
 
@@ -12,7 +12,7 @@ export default function GovernancePage() {
     <SimplePage
       label="Governance"
       title="NEREO Governance"
-      intro="NRO holders will steer the protocol: rates, vaults, supported assets and how protocol revenue is used."
+      intro="$NEREO holders will steer the protocol: rates, vaults, supported assets and how protocol revenue is used."
     >
       <Card>
         <Status>Not live yet</Status>
@@ -38,7 +38,7 @@ export default function GovernancePage() {
       </Card>
 
       <Card>
-        <h2 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">What NRO holders will decide</h2>
+        <h2 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">What $NEREO holders will decide</h2>
         <ul className="mt-4 space-y-2 list-disc pl-5 text-[#4A6585] leading-relaxed">
           <li>nUSD staking and vault rates</li>
           <li>New Smart Vaults and their limits</li>

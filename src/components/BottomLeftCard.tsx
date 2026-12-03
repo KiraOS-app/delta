@@ -3,9 +3,9 @@ import { motion } from 'motion/react';
 import { Check, Copy } from 'lucide-react';
 import { TOKENS } from '../app/config';
 
-/** Hero card with the NRO contract address (CA). Shows "Coming soon" until TOKENS.NRO.address is set. */
+/** Hero card with the NEREO contract address (CA). Shows "Coming soon" until TOKENS.NEREO.address is set. */
 export default function BottomLeftCard() {
-  const ca = TOKENS.NRO.address;
+  const ca = TOKENS.NEREO.address;
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -26,9 +26,9 @@ export default function BottomLeftCard() {
       transition={{ duration: 0.8, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className="absolute bottom-4 left-4 right-4 md:right-auto md:bottom-8 md:left-8 md:w-[26rem] lg:w-[34rem] z-10 flex items-center gap-3 md:gap-4 rounded-[1.25rem] md:rounded-[1.75rem] bg-white/30 backdrop-blur-xl border border-white/30 p-3 md:p-4"
     >
-      <img src="/tokens/nro.png" alt="NRO" className="shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full object-cover" />
+      <img src="/tokens/nro.png" alt="NEREO" className="shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full object-cover" />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] md:text-xs text-[#4A6585]">$NRO contract</p>
+        <p className="text-[10px] md:text-xs text-[#4A6585]">$NEREO contract</p>
         <p className="font-mono text-xs md:text-sm text-[#0B2A4A] truncate">{ca || 'Coming soon'}</p>
       </div>
       <button

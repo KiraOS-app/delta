@@ -8,8 +8,8 @@ import { fmt18, to18 } from './vault';
 import { DEFAULT_TERMS, days, fmtDate, interestFor, pct } from './termstake';
 import { LegacyVaults, StakePositions } from './StakePositions';
 
-type StakeToken = 'nUSD' | 'NRO';
-const OPTIONS: StakeToken[] = ['nUSD', 'NRO'];
+type StakeToken = 'nUSD' | 'NEREO';
+const OPTIONS: StakeToken[] = ['nUSD', 'NEREO'];
 
 export default function StakeCard({ wallet }: { wallet: Wallet }) {
   const [token, setToken] = useState<StakeToken>('nUSD');
@@ -41,7 +41,7 @@ export default function StakeCard({ wallet }: { wallet: Wallet }) {
   let cta: { label: string; disabled: boolean; onClick?: () => void };
   if (!connected) cta = { label: busy ? 'Verify in wallet…' : 'Connect Wallet', disabled: busy, onClick: wallet.connect };
   else if (wallet.wrongChain) cta = { label: 'Switch to Elysium', disabled: false, onClick: wallet.switchToElysium };
-  else if (!live) cta = { label: token === 'NRO' ? 'NRO staking opens with the NRO token' : 'Staking opens at launch', disabled: true };
+  else if (!live) cta = { label: token === 'NEREO' ? '$NEREO staking opens with the $NEREO token' : 'Staking opens at launch', disabled: true };
   else if (working) cta = { label: s.run.msg ?? 'Working…', disabled: true };
   else if (s.stats?.paused) cta = { label: 'Staking paused', disabled: true };
   else if (!valid || !term) cta = { label: 'Enter an amount', disabled: true };

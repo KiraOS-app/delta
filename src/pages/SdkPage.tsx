@@ -1,7 +1,7 @@
 import SimplePage, { Card, FollowX, Status } from './SimplePage';
 
 const planned = [
-  ['Swap', 'Quote and swap USDC / NRO into nUSD, and trade Elysium tokens.'],
+  ['Swap', 'Quote and swap USDC / NEREO into nUSD, and trade Elysium tokens.'],
   ['Stake', 'Stake nUSD for 7 or 30 days, read rates, positions and withdraw matured stakes.'],
   ['Vaults', 'Read the fixed-term vaults, reward reserve and remaining capacity.'],
   ['Bridge', 'Quote and send funds between Elysium and other EVM chains.'],

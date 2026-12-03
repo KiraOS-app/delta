@@ -7,13 +7,13 @@ const PRODUCTS = [
   { name: 'Swap', href: '/app/swap', live: true, text: 'Swap USDC into nUSD 1:1, or trade Elysium tokens against HYPE and KNTQ.' },
   { name: 'Bridge', href: '/app/bridge', live: true, text: 'Move USDC or gas between Elysium and other EVM networks.' },
   { name: 'Portfolio', href: '/app/portfolio', live: true, text: 'See your balances on Elysium in one place.' },
-  { name: 'Stake', href: '/app/stake', live: true, text: 'Stake nUSD at a fixed rate for 7 or 30 days. NRO staking comes with NRO.' },
+  { name: 'Stake', href: '/app/stake', live: true, text: 'Stake nUSD at a fixed rate for 7 or 30 days. $NEREO staking comes with NEREO.' },
   { name: 'Smart Vaults', href: '/app/vault', live: true, text: 'Fixed-term nUSD vaults: 7-day and 30-day, rate locked at deposit.' },
 ];
 
 const TOKENS = [
   { symbol: 'nUSD', text: 'The NEREO dollar, backed 1:1 by USDC.', live: true },
-  { symbol: 'NRO', text: 'The NEREO protocol token, used for staking and governance.', live: false },
+  { symbol: 'NEREO', text: 'The protocol token, used for staking and governance.', live: false },
 ];
 
 export default function EcosystemPage() {
