@@ -480,7 +480,7 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
           <dt className="text-[#4A6585]">Minimum received</dt>
           <dd className="text-[#0B2A4A] text-right">{quote.state === 'ok' && units ? `${fromUnits(minOut, recv.decimals)} ${recv.symbol}` : '—'}</dd>
         </div>
-        {route.kind === 'none' && units && <p className="pt-1 text-[#4A6585]">Montra tokens trade against their pair (HYPE or KNTQ). Pick that as the other side.</p>}
+        {route.kind === 'none' && !!units && <p className="pt-1 text-[#4A6585]">Montra tokens trade against their pair (HYPE or KNTQ). Pick that as the other side.</p>}
       </dl>
 
       <button
