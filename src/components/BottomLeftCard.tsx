@@ -1,17 +1,45 @@
+import { useState } from 'react';
 import { motion } from 'motion/react';
+import { Check, Copy } from 'lucide-react';
+import { TOKENS } from '../app/config';
 
+/** Hero card with the NRO contract address (CA). Shows "Coming soon" until TOKENS.NRO.address is set. */
 export default function BottomLeftCard() {
+  const ca = TOKENS.NRO.address;
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    if (!ca) return;
+    try {
+      await navigator.clipboard.writeText(ca);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.8, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute bottom-4 left-4 md:bottom-8 md:left-8 z-10 flex items-center gap-4 md:gap-6 rounded-[1.25rem] md:rounded-[1.75rem] bg-white/30 backdrop-blur-xl border border-white/30 p-4 md:p-5 pr-4 md:pr-5"
+      className="absolute bottom-4 left-4 right-4 md:right-auto md:bottom-8 md:left-8 md:w-[26rem] lg:w-[34rem] z-10 flex items-center gap-3 md:gap-4 rounded-[1.25rem] md:rounded-[1.75rem] bg-white/30 backdrop-blur-xl border border-white/30 p-3 md:p-4"
     >
-      <div className="flex flex-col">
-        <span className="text-2xl md:text-3xl tracking-tight text-[#0B2A4A]">1:1</span>
-        <span className="text-xs md:text-sm text-[#4A6585]">nUSD backed by USDC</span>
+      <span className="shrink-0 rounded-full bg-[#0B2A4A] px-3 py-1.5 text-xs md:text-sm text-white">CA</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] md:text-xs text-[#4A6585]">$NRO contract</p>
+        <p className="font-mono text-xs md:text-sm text-[#0B2A4A] truncate">{ca || 'Coming soon'}</p>
       </div>
+      <button
+        type="button"
+        onClick={copy}
+        disabled={!ca}
+        aria-label="Copy contract address"
+        className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full bg-[#8EE8F0] text-[#0B2A4A] hover:bg-[#6FDCE8] disabled:opacity-40"
+      >
+        {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+      </button>
     </motion.div>
   );
 }
