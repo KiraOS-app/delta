@@ -13,13 +13,13 @@ const reveal = (delay = 0) => ({
 
 export default function Features() {
   return (
-    <section className="w-full max-w-[1536px] mx-auto px-3 md:px-5 py-6 md:py-12 bg-[#f0f0f0]">
+    <section className="w-full max-w-[1536px] mx-auto px-3 md:px-5 py-6 md:py-12 bg-[#EEF5FB]">
       {/* Header */}
       <motion.div
         {...reveal()}
         className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 md:mb-12 px-2 md:px-4"
       >
-        <h2 className="max-w-2xl text-4xl md:text-6xl leading-[1] tracking-[-0.03em] text-[#1E2A44]">
+        <h2 className="max-w-2xl text-4xl md:text-6xl leading-[1] tracking-[-0.03em] text-[#0B2A4A]">
           Architected for high-performance DeFi
         </h2>
         <motion.a
@@ -27,7 +27,7 @@ export default function Features() {
           whileHover={{ y: -3 }}
           animate={{ y: [0, -4, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          className="self-start md:self-auto inline-flex items-center gap-2 rounded-full border border-[rgba(30,50,90,0.2)] px-6 py-3 text-sm text-[#1E2A44] transition-colors duration-300 hover:bg-[#1E2A44] hover:text-white"
+          className="self-start md:self-auto inline-flex items-center gap-2 rounded-full border border-[rgba(11,42,74,0.2)] px-6 py-3 text-sm text-[#0B2A4A] transition-colors duration-300 hover:bg-[#0B2A4A] hover:text-white"
         >
           Start Staking
           <ArrowUpRight className="w-4 h-4" />
@@ -45,10 +45,10 @@ export default function Features() {
             strokeWidth={1}
             className="pointer-events-none absolute -right-16 top-1/2 -translate-y-1/2 w-[28rem] h-[28rem] opacity-[0.02] text-black transition-transform duration-700 ease-out group-hover:scale-110"
           />
-          <h3 className="relative max-w-xs text-3xl md:text-4xl leading-[1.05] tracking-[-0.02em] text-[#1E2A44]">
+          <h3 className="relative max-w-xs text-3xl md:text-4xl leading-[1.05] tracking-[-0.02em] text-[#0B2A4A]">
             Unlock the liquidity of your staked assets
           </h3>
-          <p className="relative max-w-sm text-[#5E6470] leading-relaxed">
+          <p className="relative max-w-sm text-[#4A6585] leading-relaxed">
             Swap USDC into rUSD, stake it, and your position keeps earning — without locking
             your capital away.
           </p>
@@ -63,10 +63,10 @@ export default function Features() {
             strokeWidth={1}
             className="pointer-events-none absolute -bottom-20 -right-10 w-[26rem] h-[26rem] opacity-[0.02] text-black transition-transform duration-700 ease-out group-hover:scale-105"
           />
-          <h3 className="relative text-3xl md:text-4xl tracking-[-0.02em] text-[#1E2A44]">
+          <h3 className="relative text-3xl md:text-4xl tracking-[-0.02em] text-[#0B2A4A]">
             Real-time Yields
           </h3>
-          <p className="relative max-w-md text-[#5E6470] leading-relaxed">
+          <p className="relative max-w-md text-[#4A6585] leading-relaxed">
             Rewards accrue every block and stream straight to your balance — no epochs to wait
             out, no manual claims.
           </p>
@@ -78,15 +78,15 @@ export default function Features() {
           className={`${card} min-h-[16rem] flex flex-col justify-between gap-6`}
         >
           <div>
-            <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#1E2A44]">Bank-grade</h3>
-            <p className="mt-3 text-[#5E6470] leading-relaxed">
+            <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#0B2A4A]">Bank-grade</h3>
+            <p className="mt-3 text-[#4A6585] leading-relaxed">
               Smart contracts audited by independent security firms and monitored around the
               clock.
             </p>
           </div>
           <a
             href="#"
-            className="self-start rounded-full border border-[rgba(30,50,90,0.2)] px-5 py-2.5 text-sm text-[#1E2A44] transition-colors duration-300 hover:bg-[#1E2A44] hover:text-white"
+            className="self-start rounded-full border border-[rgba(11,42,74,0.2)] px-5 py-2.5 text-sm text-[#0B2A4A] transition-colors duration-300 hover:bg-[#0B2A4A] hover:text-white"
           >
             View Audits
           </a>
@@ -97,17 +97,17 @@ export default function Features() {
           {...reveal(0.3)}
           className={`${card} min-h-[16rem] flex flex-col justify-between`}
         >
-          <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#1E2A44]">Elysium Native</h3>
+          <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#0B2A4A]">Elysium Native</h3>
           <div className="flex flex-1 items-center justify-center py-6">
             <button
               type="button"
               aria-label="Explore Elysium"
-              className="flex items-center justify-center w-20 h-20 rounded-full bg-[#ECECEC] text-[#1E2A44] transition-all duration-500 ease-out group-hover:scale-110 hover:bg-[#1E2A44] hover:text-white"
+              className="flex items-center justify-center w-20 h-20 rounded-full bg-[#E3EEF8] text-[#0B2A4A] transition-all duration-500 ease-out group-hover:scale-110 hover:bg-[#0B2A4A] hover:text-white"
             >
               <ArrowUpRight className="w-7 h-7" />
             </button>
           </div>
-          <p className="text-sm text-[#5E6470]">USDC in, rUSD staked — one flow on Elysium.</p>
+          <p className="text-sm text-[#4A6585]">USDC in, rUSD staked — one flow on Elysium.</p>
         </motion.article>
       </div>
     </section>

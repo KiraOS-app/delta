@@ -13,7 +13,7 @@ export default function AppPage() {
   const c = copy[tab];
 
   return (
-    <main className="min-h-screen bg-[#f0f0f0]">
+    <main className="min-h-screen bg-[#EEF5FB]">
       <AppNavbar tab={tab} onTab={setTab} />
 
       <section className="mx-auto max-w-[480px] px-3 pt-16 md:pt-24 pb-24">
@@ -24,9 +24,9 @@ export default function AppPage() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="rounded-[2rem] bg-white p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
         >
-          <h1 className="text-3xl tracking-[-0.02em] text-[#1E2A44]">{c.title}</h1>
-          <p className="mt-3 text-[#5E6470]">{c.body}</p>
-          <div className="mt-8 rounded-2xl bg-[#f0f0f0] px-5 py-4 text-sm text-[#5E6470]">
+          <h1 className="text-3xl tracking-[-0.02em] text-[#0B2A4A]">{c.title}</h1>
+          <p className="mt-3 text-[#4A6585]">{c.body}</p>
+          <div className="mt-8 rounded-2xl bg-[#EEF5FB] px-5 py-4 text-sm text-[#4A6585]">
             Coming soon — contracts are not live yet.
           </div>
         </motion.div>

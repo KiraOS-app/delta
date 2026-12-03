@@ -1,21 +1,17 @@
 import { motion } from 'motion/react';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 
-const CTA_VIDEO =
-  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260427_104731_bfd355f7-1f84-4f81-ad88-52c2bca70bad.mp4';
 
 export default function CTA() {
   return (
-    <div className="w-full flex items-center justify-center p-3 md:p-5 bg-[#f0f0f0]">
+    <div className="w-full flex items-center justify-center p-3 md:p-5 bg-[#EEF5FB]">
       <section className="relative w-full max-w-[1536px] min-h-[36rem] md:min-h-[44rem] rounded-[1.5rem] md:rounded-[3rem] overflow-hidden flex flex-col items-center justify-center">
-        <video
-          className="absolute inset-0 w-full h-full object-cover"
-          src={CTA_VIDEO}
-          autoPlay
-          muted
-          loop
-          playsInline
+        <img
+          src="/hero.webp"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-right scale-110"
         />
+        <div className="absolute inset-0 bg-linear-to-t from-[#0B2A4A]/80 via-[#0B2A4A]/45 to-[#0B2A4A]/20" />
 
         <div className="relative z-10 flex flex-col items-center text-center px-6 text-white">
           <motion.h2
@@ -37,10 +33,10 @@ export default function CTA() {
           >
             <a
               href="/app"
-              className="group/btn flex items-center gap-3 rounded-full bg-white pl-6 pr-1.5 py-1.5 text-[#1E2A44] transition-all duration-300 hover:shadow-xl hover:shadow-black/10"
+              className="group/btn flex items-center gap-3 rounded-full bg-white pl-6 pr-1.5 py-1.5 text-[#0B2A4A] transition-all duration-300 hover:shadow-xl hover:shadow-black/10"
             >
               Launch App
-              <span className="flex items-center justify-center w-9 h-9 rounded-full bg-[#1E3A8A] text-white transition-transform duration-300 group-hover/btn:rotate-45">
+              <span className="flex items-center justify-center w-9 h-9 rounded-full bg-[#0E6BC2] text-white transition-transform duration-300 group-hover/btn:rotate-45">
                 <ArrowUpRight className="w-4 h-4" />
               </span>
             </a>

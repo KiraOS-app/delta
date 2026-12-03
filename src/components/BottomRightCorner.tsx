@@ -9,7 +9,7 @@ export default function BottomRightCorner() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.8, delay: 0.8 }}
-      className="hidden md:block absolute bottom-0 right-0 z-10 bg-[#f0f0f0] p-6 pt-8 pl-14 rounded-tl-[3.5rem]"
+      className="hidden md:block absolute bottom-0 right-0 z-10 bg-[#EEF5FB] p-6 pt-8 pl-14 rounded-tl-[3.5rem]"
     >
       {/* Inverted corner — top (sits above the cut-out, flush to the right edge) */}
       <svg
@@ -18,7 +18,7 @@ export default function BottomRightCorner() {
         fill="none"
         aria-hidden
       >
-        <path d={CORNER_PATH} fill="#f0f0f0" />
+        <path d={CORNER_PATH} fill="#EEF5FB" />
       </svg>
 
       {/* Inverted corner — left (sits left of the cut-out, flush to the bottom edge) */}
@@ -28,16 +28,16 @@ export default function BottomRightCorner() {
         fill="none"
         aria-hidden
       >
-        <path d={CORNER_PATH} fill="#f0f0f0" />
+        <path d={CORNER_PATH} fill="#EEF5FB" />
       </svg>
 
       <a href="#" className="group/doc flex items-center gap-4">
-        <span className="flex items-center justify-center w-12 h-12 rounded-full border border-[rgba(30,50,90,0.12)] bg-[rgba(30,50,90,0.03)] text-[#1E2A44] transition-all duration-300 group-hover/doc:bg-[#1E3A8A] group-hover/doc:text-white group-hover/doc:rotate-45">
+        <span className="flex items-center justify-center w-12 h-12 rounded-full border border-[rgba(11,42,74,0.12)] bg-[rgba(11,42,74,0.03)] text-[#0B2A4A] transition-all duration-300 group-hover/doc:bg-[#0E6BC2] group-hover/doc:text-white group-hover/doc:rotate-45">
           <ArrowUpRight className="w-5 h-5" />
         </span>
         <span className="flex flex-col leading-tight">
-          <span className="text-[15px] text-[#1E2A44]">Documentation</span>
-          <span className="text-sm text-[#5E6470]">Library</span>
+          <span className="text-[15px] text-[#0B2A4A]">Documentation</span>
+          <span className="text-sm text-[#4A6585]">Library</span>
         </span>
       </a>
     </motion.div>

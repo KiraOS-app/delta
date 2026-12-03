@@ -6,7 +6,7 @@ import Footer from './components/Footer';
 
 export default function App() {
   return (
-    <main className="min-h-screen bg-[#f0f0f0]">
+    <main className="min-h-screen bg-[#EEF5FB]">
       <Hero />
       <Metrics />
       <Features />

@@ -4,8 +4,6 @@ import HeroBadge from './HeroBadge';
 import BottomLeftCard from './BottomLeftCard';
 import BottomRightCorner from './BottomRightCorner';
 
-const HERO_VIDEO =
-  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260428_193507_4286c423-2fd9-4efd-92bd-91a939453fc1.mp4';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -21,16 +19,15 @@ const item = {
 
 export default function Hero() {
   return (
-    <div className="w-full h-screen min-h-[640px] flex items-center justify-center p-3 md:p-5 bg-[#f0f0f0]">
+    <div className="w-full h-screen min-h-[640px] flex items-center justify-center p-3 md:p-5 bg-[#EEF5FB]">
       <section className="relative w-full max-w-[1536px] h-full rounded-[1.5rem] md:rounded-[3rem] overflow-hidden flex flex-col items-center group">
-        <video
-          className="absolute inset-0 w-full h-full object-cover"
-          src={HERO_VIDEO}
-          autoPlay
-          muted
-          loop
-          playsInline
+        <img
+          src="/hero.webp"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
+        {/* Soft sky wash so the headline reads over clouds */}
+        <div className="absolute inset-0 bg-linear-to-b from-[#0B2A4A]/35 via-[#0B2A4A]/5 to-transparent" />
 
         <div className="relative z-10 w-full flex flex-col items-center">
           <Navbar />
@@ -47,14 +44,14 @@ export default function Hero() {
 
             <motion.h1
               variants={item}
-              className="mt-6 text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-[-0.04em] text-[#5E6470]"
+              className="mt-6 text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-[-0.04em] text-white drop-shadow-[0_2px_24px_rgba(11,42,74,0.35)]"
             >
               Fluid Asset Streams
             </motion.h1>
 
             <motion.p
               variants={item}
-              className="mt-6 max-w-xl text-base md:text-lg leading-relaxed text-[#5E6470]/90"
+              className="mt-6 max-w-xl text-base md:text-lg leading-relaxed text-white/90 drop-shadow-[0_1px_12px_rgba(11,42,74,0.4)]"
             >
               Swap USDC to rUSD on Elysium, stake it in Smart Vaults, and keep your capital
               in motion — stable yield that flows wherever your strategy goes.
