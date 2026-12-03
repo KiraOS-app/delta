@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Layers, ShieldCheck } from 'lucide-react';
 import { VAULTS, type Vault } from './config';
-import { useAaveRate } from './aaveRate';
 import type { Wallet } from './useWallet';
 
 const fmtUsd = (n: number) =>
@@ -19,8 +18,6 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
   const connected = wallet.step === 'verified' && !!wallet.address;
   const busy = wallet.step === 'connecting' || wallet.step === 'signing';
   const valid = Number(amount) > 0;
-  const aave = useAaveRate(v.apy === 'aave');
-  const apy = v.apy === 'aave' ? (aave ? aave.apy : null) : v.apy;
 
   let cta: { label: string; disabled: boolean; onClick?: () => void };
   if (!connected) cta = { label: busy ? 'Verify in wallet…' : 'Connect Wallet', disabled: busy, onClick: wallet.connect };
@@ -50,11 +47,10 @@ function VaultCard({ v, wallet, i }: { v: Vault; wallet: Wallet; i: number }) {
       </div>
 
       <p className="mt-4 text-[#4A6585] leading-relaxed">{v.description}</p>
-      {v.apy === 'aave' && <p className="mt-2 text-xs text-[#4A6585]">APY tracks the live Aave V3 USDC supply rate.</p>}
 
       <dl className="mt-6 grid grid-cols-3 gap-2">
         {[
-          ['APY', apy !== null ? `${apy.toFixed(2)}%` : v.apy === 'aave' ? '…' : '—'],
+          ['APY', v.apy !== null ? `${v.apy.toFixed(2)}%` : '—'],
           ['TVL', v.tvl !== null ? `${fmtUsd(v.tvl)} nUSD` : '—'],
           ['Your deposit', '—'],
         ].map(([k, val]) => (
@@ -101,7 +97,7 @@ export default function VaultPanel({ wallet }: { wallet: Wallet }) {
         <p className="mt-2 text-[#4A6585]">Put nUSD to work. Pick a vault, deposit, and earn on Elysium.</p>
         <p className="mt-3 inline-flex items-center gap-2 text-sm text-[#4A6585]">
           <ShieldCheck className="w-4 h-4 text-[#0E6BC2]" />
-          Vaults are not live yet — TVL and deposits appear once contracts launch.
+          Vaults are not live yet — figures appear once contracts launch.
         </p>
       </div>
       {VAULTS.map((v, i) => (
