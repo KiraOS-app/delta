@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BRIDGE_CHAINS } from './config';
 
 /**
- * Source chains for the bridge, loaded from Relay's chains API so every EVM
+ * Chains for the bridge (both From and To), loaded from Relay's chains API so every EVM
  * network Relay supports shows up (with the right USDC address and decimals).
  * The short list in config.ts is used until the API answers, or if it fails.
  */
@@ -17,9 +17,8 @@ export type BridgeChain = {
   explorer?: string;
 };
 
-const ELYSIUM_ID = 99901;
-const PINNED = [999, 1, 42161, 8453, 10, 137, 56, 43114]; // shown first, in this order
-const CACHE_KEY = 'nereo-relay-chains-v1';
+const PINNED = [99901, 999, 1, 42161, 8453, 10, 137, 56, 43114]; // shown first, in this order
+const CACHE_KEY = 'nereo-relay-chains-v2';
 
 const fallback: BridgeChain[] = BRIDGE_CHAINS.map((c) => ({
   id: c.id,
@@ -36,7 +35,7 @@ let pending: Promise<BridgeChain[]> | null = null;
 function parse(j: any): BridgeChain[] {
   const list: BridgeChain[] = [];
   for (const c of j?.chains ?? []) {
-    if (!c || c.id === ELYSIUM_ID || c.disabled || (c.vmType && c.vmType !== 'evm')) continue;
+    if (!c || c.disabled || (c.vmType && c.vmType !== 'evm')) continue;
     if (c.depositEnabled === false) continue;
     const tokens = [...(c.featuredTokens ?? []), ...(c.erc20Currencies ?? [])];
     const usdc = tokens.find((t: any) => t?.symbol === 'USDC' && t?.address);

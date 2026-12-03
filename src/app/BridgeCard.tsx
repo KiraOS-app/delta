@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, CheckCircle2, ChevronDown, Loader2 } from 'lucide-react';
-import { ELYSIUM_USDC, NATIVE } from './config';
+import { NATIVE } from './config';
 import { useBridgeChains, type BridgeChain } from './relayChains';
 import { ELYSIUM_CHAIN_ID, type Wallet } from './useWallet';
 
 /**
- * Bridge to Elysium with Relay (https://relay.link).
+ * Bridge between any two EVM chains Relay supports (default: into Elysium).
  * 1. POST api.relay.link/quote for a live quote
  * 2. run each transaction step in the user's wallet (approve if needed, then deposit)
- * 3. poll Relay's status endpoint until the funds arrive on Elysium
+ * 3. poll Relay's status endpoint until the funds arrive
  */
 const RELAY = 'https://api.relay.link';
 const ELYSIUM_ID = 99901;
+const DEFAULT_FROM = 999; // HyperEVM
 
 type Asset = 'USDC' | 'NATIVE';
 
@@ -70,7 +71,8 @@ type Quote = {
 
 export default function BridgeCard({ wallet }: { wallet: Wallet }) {
   const chains = useBridgeChains();
-  const [chainId, setChainId] = useState<number>(999);
+  const [chainId, setChainId] = useState<number>(DEFAULT_FROM);
+  const [toId, setToId] = useState<number>(ELYSIUM_ID);
   const [picked, setAsset] = useState<Asset>('USDC');
   const [amount, setAmount] = useState('');
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -83,12 +85,13 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
   const qid = useRef(0);
 
   const chain: BridgeChain = chains.find((c) => c.id === chainId) ?? chains[0];
-  const hasUsdc = !!chain.usdc;
+  const to: BridgeChain = chains.find((c) => c.id === toId) ?? chains.find((c) => c.id !== chain.id) ?? chains[0];
+  const hasUsdc = !!chain.usdc && !!to.usdc;
   const asset: Asset = hasUsdc ? picked : 'NATIVE';
   const decimals = asset === 'USDC' ? chain.usdcDecimals : chain.nativeDecimals;
   const units = toUnits(amount, decimals);
   const inSymbol = asset === 'USDC' ? 'USDC' : chain.native;
-  const outSymbol = asset === 'USDC' ? 'USDC' : 'HYPE';
+  const outSymbol = asset === 'USDC' ? 'USDC' : to.native;
   const connected = wallet.step === 'verified' && !!wallet.address;
   const busy = wallet.step === 'connecting' || wallet.step === 'signing';
   // Relay needs an address to quote; before connecting, quote for a placeholder
@@ -112,9 +115,9 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
             user: quoteUser,
             recipient: quoteUser,
             originChainId: chain.id,
-            destinationChainId: ELYSIUM_ID,
+            destinationChainId: to.id,
             originCurrency: asset === 'USDC' && chain.usdc ? chain.usdc : NATIVE,
-            destinationCurrency: asset === 'USDC' && chain.usdc ? ELYSIUM_USDC : NATIVE,
+            destinationCurrency: asset === 'USDC' && to.usdc ? to.usdc : NATIVE,
             amount: units,
             tradeType: 'EXACT_INPUT',
           }),
@@ -131,7 +134,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       }
     }, 450);
     return () => clearTimeout(t);
-  }, [units, chain.id, asset, quoteUser, chain.usdc]);
+  }, [units, chain.id, to.id, asset, quoteUser, chain.usdc, to.usdc]);
 
   async function execute() {
     const eth = window.ethereum;
@@ -181,7 +184,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
           });
 
           if (item.check?.endpoint) {
-            setRun({ state: 'working', msg: step.id === 'approve' ? 'Waiting for approval…' : 'Bridging to Elysium…' });
+            setRun({ state: 'working', msg: step.id === 'approve' ? 'Waiting for approval…' : `Bridging to ${to.name}…` });
             const started = Date.now();
             for (;;) {
               await new Promise((r) => setTimeout(r, 3000));
@@ -190,17 +193,18 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
                 .catch(() => ({}));
               if (s.status === 'success') break;
               if (s.status === 'failure' || s.status === 'refund') throw new Error(`Relay reported ${s.status}.`);
-              if (Date.now() - started > 10 * 60_000) throw new Error('Still pending. Funds usually arrive soon — check your wallet on Elysium.');
+              if (Date.now() - started > 10 * 60_000) throw new Error(`Still pending. Funds usually arrive soon — check your wallet on ${to.name}.`);
             }
           }
         }
       }
       setRun({
         state: 'done',
-        msg: `${quote.details?.currencyOut?.amountFormatted ?? ''} ${outSymbol} arrived on Elysium.`,
+        msg: `${quote.details?.currencyOut?.amountFormatted ?? ''} ${outSymbol} arrived on ${to.name}.`,
       });
       setAmount('');
-      eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ELYSIUM_CHAIN_ID }] }).catch(() => {});
+      if (to.id === ELYSIUM_ID)
+        eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ELYSIUM_CHAIN_ID }] }).catch(() => {});
     } catch (e: any) {
       setRun({ state: 'error', msg: e?.code === 4001 ? 'Request rejected in wallet.' : e?.message ?? 'Bridge failed.' });
     }
@@ -212,7 +216,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
   else if (run.state === 'working') cta = { label: run.msg, disabled: true };
   else if (qState === 'loading') cta = { label: 'Getting quote…', disabled: true };
   else if (qState === 'error' || !quote) cta = { label: 'No route for this amount', disabled: true };
-  else cta = { label: `Bridge ${inSymbol} to Elysium`, disabled: false, onClick: execute };
+  else cta = { label: `Bridge ${inSymbol} to ${to.name}`, disabled: false, onClick: execute };
 
   const out = quote?.details?.currencyOut;
   const feeUsd = ['relayer', 'gas'].reduce((a, k) => a + Number(quote?.fees?.[k]?.amountUsd ?? 0), 0);
@@ -220,8 +224,8 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
   return (
     <div className="rounded-[2rem] bg-white p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
       <div className="px-4 pt-3 pb-4">
-        <h1 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">Bridge to Elysium</h1>
-        <p className="mt-1 text-sm text-[#4A6585]">Powered by Relay. Bring USDC or gas (HYPE) onto Elysium.</p>
+        <h1 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">Bridge</h1>
+        <p className="mt-1 text-sm text-[#4A6585]">Powered by Relay. Move USDC or gas between chains — Elysium by default.</p>
       </div>
 
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
@@ -231,7 +235,10 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
             label="Source chain"
             value={chain.id}
             options={chains.map((c) => ({ value: c.id, label: c.name }))}
-            onChange={setChainId}
+            onChange={(id) => {
+              if (id === to.id) setToId(chain.id); // picking the destination as source flips them
+              setChainId(id);
+            }}
           />
         </div>
         <div className="mt-4 flex items-center gap-3">
@@ -259,15 +266,31 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       </div>
 
       <div className="relative h-2">
-        <div className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-xl bg-white border-4 border-white shadow-sm text-[#0B2A4A]">
+        <button
+          type="button"
+          aria-label="Flip chains"
+          onClick={() => {
+            setChainId(to.id);
+            setToId(chain.id);
+          }}
+          className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-xl bg-white border-4 border-white shadow-sm text-[#0B2A4A] hover:rotate-180 transition-transform"
+        >
           <ArrowDown className="w-4 h-4" />
-        </div>
+        </button>
       </div>
 
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
         <div className="flex items-center justify-between text-sm text-[#4A6585]">
           <span>To</span>
-          <span className="rounded-full bg-white px-4 py-2 text-[#0B2A4A] shadow-sm">Elysium</span>
+          <Select
+            label="Destination chain"
+            value={to.id}
+            options={chains.map((c) => ({ value: c.id, label: c.name }))}
+            onChange={(id) => {
+              if (id === chain.id) setChainId(to.id); // flip
+              setToId(id);
+            }}
+          />
         </div>
         <div className="mt-4 flex items-center justify-between gap-3">
           <span className={`text-3xl md:text-4xl truncate ${out?.amountFormatted ? 'text-[#0B2A4A]' : 'text-[#4A6585]/40'}`}>
@@ -286,7 +309,7 @@ export default function BridgeCard({ wallet }: { wallet: Wallet }) {
       <dl className="px-4 py-4 space-y-2 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-[#4A6585]">Route</dt>
-          <dd className="text-[#0B2A4A] text-right">{chain.name} → Elysium via Relay</dd>
+          <dd className="text-[#0B2A4A] text-right">{chain.name} → {to.name} via Relay</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-[#4A6585]">Fees</dt>

@@ -55,33 +55,20 @@ const sections: Section[] = [
     id: 'tokens',
     title: 'Tokens',
     body: (
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-[#4A6585] border-b border-[rgba(11,42,74,0.1)]">
-              <th className="py-2 pr-4 font-normal">Token</th>
-              <th className="py-2 pr-4 font-normal">What it is</th>
-              <th className="py-2 font-normal">Use</th>
-            </tr>
-          </thead>
-          <tbody className="text-[#0B2A4A]">
-            <tr className="border-b border-[rgba(11,42,74,0.06)]">
-              <td className="py-3 pr-4 whitespace-nowrap">nUSD</td>
-              <td className="py-3 pr-4 text-[#4A6585]">NEREO's USD stablecoin, minted from USDC</td>
-              <td className="py-3 text-[#4A6585]">Stake, deposit into vaults</td>
-            </tr>
-            <tr className="border-b border-[rgba(11,42,74,0.06)]">
-              <td className="py-3 pr-4 whitespace-nowrap">NRO</td>
-              <td className="py-3 pr-4 text-[#4A6585]">NEREO protocol token</td>
-              <td className="py-3 text-[#4A6585]">Stake, swap into nUSD</td>
-            </tr>
-            <tr>
-              <td className="py-3 pr-4 whitespace-nowrap">USDC</td>
-              <td className="py-3 pr-4 text-[#4A6585]">USD Coin on Elysium</td>
-              <td className="py-3 text-[#4A6585]">Swap into nUSD</td>
-            </tr>
-          </tbody>
-        </table>
+      <div className="mt-4">
+        <div className="grid gap-2 sm:grid-cols-3">
+          {[
+            ['nUSD', "NEREO's USD stablecoin", 'Stake, deposit into vaults'],
+            ['NRO', 'NEREO protocol token', 'Stake, swap into nUSD'],
+            ['USDC', 'USD Coin on Elysium', 'Swap into nUSD'],
+          ].map(([sym, what, use]) => (
+            <div key={sym} className="rounded-2xl bg-[#EEF5FB] px-4 py-3">
+              <p className="text-[#0B2A4A]">{sym}</p>
+              <p className="mt-1 text-sm text-[#4A6585]">{what}</p>
+              <p className="mt-2 text-xs text-[#4A6585]">Use: {use}</p>
+            </div>
+          ))}
+        </div>
         <P>Contract addresses will be published here at launch. Only trust addresses listed on this page.</P>
       </div>
     ),
@@ -175,6 +162,12 @@ export default function DocsPage() {
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    document
+      .querySelector(`aside [data-doc="${active}"]`)
+      ?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [active]);
+
   return (
     <main className="min-h-screen bg-[#EEF5FB]">
       <header className="sticky top-0 z-30 px-3 md:px-5 pt-3 md:pt-5">
@@ -196,14 +189,15 @@ export default function DocsPage() {
         </nav>
       </header>
 
-      <div className="mx-auto max-w-[1240px] px-3 md:px-5 py-10 md:py-16 grid md:grid-cols-[220px_minmax(0,1fr)] gap-8">
+      <div className="mx-auto max-w-[1240px] px-3 md:px-5 pt-3 pb-10 md:py-16 grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] gap-4 md:gap-8">
         {/* Sidebar */}
-        <aside className="md:sticky md:top-28 self-start">
-          <ul className="flex md:flex-col gap-1 overflow-x-auto pb-2 md:pb-0">
+        <aside className="min-w-0 sticky top-[68px] md:top-28 z-20 self-start -mx-3 px-3 py-2 md:mx-0 md:px-0 md:py-0 bg-[#EEF5FB]/90 md:bg-transparent backdrop-blur md:backdrop-blur-none">
+          <ul className="flex md:flex-col gap-1 overflow-x-auto [scrollbar-width:none]">
             {sections.map((s) => (
               <li key={s.id} className="shrink-0">
                 <a
                   href={`#${s.id}`}
+                  data-doc={s.id}
                   className={`block rounded-full px-4 py-2 text-sm whitespace-nowrap transition-colors ${
                     active === s.id ? 'bg-white text-[#0B2A4A] shadow-sm' : 'text-[#4A6585] hover:text-[#0B2A4A]'
                   }`}
@@ -216,11 +210,11 @@ export default function DocsPage() {
         </aside>
 
         {/* Content */}
-        <article className="rounded-[2rem] bg-white p-6 md:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-          <h1 className="text-4xl md:text-5xl tracking-[-0.03em] text-[#0B2A4A]">NEREO Documentation</h1>
+        <article className="min-w-0 rounded-[1.5rem] md:rounded-[2rem] bg-white p-5 sm:p-6 md:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] break-words">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl leading-tight tracking-[-0.03em] text-[#0B2A4A]">NEREO Documentation</h1>
           <p className="mt-3 text-[#4A6585]">Everything you need to swap, stake and earn with nUSD on Elysium.</p>
           {sections.map((s) => (
-            <section key={s.id} id={s.id} className="scroll-mt-28 pt-12">
+            <section key={s.id} id={s.id} className="scroll-mt-36 md:scroll-mt-28 pt-10 md:pt-12">
               <h2 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#0B2A4A]">{s.title}</h2>
               {s.body}
             </section>

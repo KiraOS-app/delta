@@ -80,6 +80,7 @@ export const ELYSIUM_USDC = '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65';
 export const NATIVE = '0x0000000000000000000000000000000000000000';
 
 export const BRIDGE_CHAINS = [
+  { id: 99901, name: 'Elysium', native: 'HYPE', usdc: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65' },
   { id: 999, name: 'HyperEVM', native: 'HYPE', usdc: '0xb88339cb7199b77e23db6e890353e22632ba630f' },
   { id: 1, name: 'Ethereum', native: 'ETH', usdc: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48' },
   { id: 42161, name: 'Arbitrum', native: 'ETH', usdc: '0xaf88d065e77c8cc2239327c5edb3a432268e5831' },
