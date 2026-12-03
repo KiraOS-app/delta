@@ -20,6 +20,8 @@ const SEL = {
   paused: '0x5c975abb',
   reserves: '0x75172a8b',
   allowance: '0xdd62ed3e',
+  mintFeeBps: '0x97c8bcc1',
+  redeemFeeBps: '0x09f6442c',
 };
 
 const w = (hex: string) => hex.replace(/^0x/, '').toLowerCase().padStart(64, '0');
@@ -58,11 +60,22 @@ export async function ownerOf(contract: string) {
 export const acceptOwnershipData = SEL.acceptOwnership;
 
 export async function nusdStats() {
-  const [supply, cap, paused, reserves] = await Promise.all([
+  const [supply, cap, paused, reserves, mf, rf] = await Promise.all([
     ethCall(NUSD_ADDRESS, SEL.totalSupply),
     ethCall(NUSD_MINTER, SEL.mintCap),
     ethCall(NUSD_MINTER, SEL.paused),
     ethCall(NUSD_MINTER, SEL.reserves),
+    ethCall(NUSD_MINTER, SEL.mintFeeBps),
+    ethCall(NUSD_MINTER, SEL.redeemFeeBps),
   ]);
-  return { supply: big(supply), cap: big(cap), paused: big(paused) !== BigInt(0), reserves: big(reserves) };
+  return {
+    supply: big(supply),
+    cap: big(cap),
+    paused: big(paused) !== BigInt(0),
+    reserves: big(reserves),
+    mintFeeBps: Number(big(mf)),
+    redeemFeeBps: Number(big(rf)),
+  };
 }
+
+export type NusdStats = Awaited<ReturnType<typeof nusdStats>>;

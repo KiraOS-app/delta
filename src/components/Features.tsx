@@ -84,17 +84,17 @@ export default function Features() {
           {/* Gold glow, from the coins in the key art */}
           <div className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-[#D4A64A]/20 blur-3xl" />
           <div className="relative">
-            <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-white">Bank-grade</h3>
+            <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-white">Fully backed</h3>
             <p className="mt-3 text-white/70 leading-relaxed">
-              Smart contracts audited by independent security firms and monitored around the
-              clock.
+              Every nUSD is backed 1:1 by USDC held in a public on-chain contract. Anyone can
+              check the reserves.
             </p>
           </div>
           <a
-            href="#"
+            href="/docs#tokens"
             className="relative self-start rounded-full border border-[#8EE8F0]/60 px-5 py-2.5 text-sm text-[#8EE8F0] transition-colors duration-300 hover:bg-[#8EE8F0] hover:text-[#0B2A4A]"
           >
-            View Audits
+            View contracts
           </a>
         </motion.article>
 

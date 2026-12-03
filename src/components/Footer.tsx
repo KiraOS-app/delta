@@ -15,7 +15,7 @@ const routes: Record<string, string> = {
 };
 
 const columns = [
-  { title: 'Protocol', links: ['Swap USDC', 'Stake nUSD', 'Smart Vaults', 'Audits'] },
+  { title: 'Protocol', links: ['Swap USDC', 'Stake nUSD', 'Smart Vaults'] },
   { title: 'Developers', links: ['Documentation', 'SDK', 'GitHub'] },
   { title: 'Community', links: ['X / Twitter', 'Governance', 'Blog'] },
   { title: 'Legal', links: ['Terms of Use', 'Privacy', 'Risk Disclosure'] },

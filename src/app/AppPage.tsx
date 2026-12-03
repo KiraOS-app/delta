@@ -8,11 +8,8 @@ import MarketPanel, { prefetchMarket } from './MarketPanel';
 import BridgeCard from './BridgeCard';
 import TokenPage from './TokenPage';
 import WalletPicker from './WalletPicker';
+import PortfolioPanel from './PortfolioPanel';
 import { useWallet } from './useWallet';
-
-const copy: Record<'Portfolio', { title: string; body: string }> = {
-  Portfolio: { title: 'Portfolio', body: 'Your nUSD balance, staked positions and rewards.' },
-};
 
 // /app (Market), /app/market, /app/swap, /app/bridge, /app/stake, /app/vault, /app/portfolio
 // /app/token/{address} opens a token chart (under the Market tab)
@@ -63,7 +60,7 @@ export default function AppPage() {
     <main className="min-h-screen bg-[#EEF5FB]">
       <AppNavbar tab={tab} onTab={go} wallet={wallet} />
 
-      <section className={`mx-auto px-3 pt-12 md:pt-20 pb-24 ${tab === 'Market' ? 'max-w-[880px]' : tab === 'Vault' ? 'max-w-[640px]' : 'max-w-[480px]'}`}>
+      <section className={`mx-auto px-3 pt-12 md:pt-20 pb-24 ${tab === 'Market' ? 'max-w-[880px]' : tab === 'Vault' || tab === 'Portfolio' ? 'max-w-[640px]' : 'max-w-[480px]'}`}>
         <motion.div
           key={token ?? tab}
           initial={{ opacity: 0, y: 16 }}
@@ -90,13 +87,7 @@ export default function AppPage() {
           ) : tab === 'Vault' ? (
             <VaultPanel wallet={wallet} />
           ) : (
-            <div className="rounded-[2rem] bg-white p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-              <h1 className="text-3xl tracking-[-0.02em] text-[#0B2A4A]">{copy[tab].title}</h1>
-              <p className="mt-3 text-[#4A6585]">{copy[tab].body}</p>
-              <div className="mt-8 rounded-2xl bg-[#EEF5FB] px-5 py-4 text-sm text-[#4A6585]">
-                Coming soon — contracts are not live yet.
-              </div>
-            </div>
+            <PortfolioPanel wallet={wallet} onOpen={openToken} />
           )}
         </motion.div>
       </section>
