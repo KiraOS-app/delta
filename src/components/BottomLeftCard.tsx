@@ -12,12 +12,6 @@ export default function BottomLeftCard() {
         <span className="text-2xl md:text-3xl tracking-tight text-[#0B2A4A]">5.2K</span>
         <span className="text-xs md:text-sm text-[#4A6585]">Active Yielders</span>
       </div>
-      <a
-        href="#"
-        className="rounded-full bg-[#8EE8F0] px-4 py-2 text-sm text-[#0B2A4A] shadow-sm transition-all duration-300 hover:scale-105 hover:shadow-md"
-      >
-        Join Discord
-      </a>
     </motion.div>
   );
 }

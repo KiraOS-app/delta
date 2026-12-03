@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Loader2, LogOut, Wallet } from 'lucide-react';
 import Logo from '../components/Logo';
 import { shortAddr, type Wallet as WalletState } from './useWallet';
 
-const tabs = ['Swap', 'Stake', 'Portfolio'] as const;
+export const tabs = ['Swap', 'Stake', 'Vault', 'Portfolio'] as const;
 export type Tab = (typeof tabs)[number];
 
 export default function AppNavbar({ tab, onTab, wallet: w }: { tab: Tab; onTab: (t: Tab) => void; wallet: WalletState }) {
@@ -98,7 +98,7 @@ export default function AppNavbar({ tab, onTab, wallet: w }: { tab: Tab; onTab: 
             <button
               type="button"
               onClick={() => onTab(t)}
-              className={`rounded-full px-4 py-1.5 text-sm ${tab === t ? 'bg-[#EEF5FB] text-[#0B2A4A]' : 'text-[#4A6585]'}`}
+              className={`rounded-full px-3 py-1.5 text-sm ${tab === t ? 'bg-[#EEF5FB] text-[#0B2A4A]' : 'text-[#4A6585]'}`}
             >
               {t}
             </button>

@@ -1,6 +1,5 @@
 import { motion } from 'motion/react';
 import Navbar from './Navbar';
-import HeroBadge from './HeroBadge';
 import BottomLeftCard from './BottomLeftCard';
 import BottomRightCorner from './BottomRightCorner';
 
@@ -41,13 +40,10 @@ export default function Hero() {
             animate="show"
             className="flex flex-col items-center text-center px-6 mt-16 md:mt-24 [@media(max-height:700px)]:mt-8 max-w-3xl"
           >
-            <motion.div variants={item}>
-              <HeroBadge />
-            </motion.div>
 
             <motion.h1
               variants={item}
-              className="mt-6 text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-[-0.04em] text-white drop-shadow-[0_2px_24px_rgba(11,42,74,0.35)]"
+              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-[-0.04em] text-white drop-shadow-[0_2px_24px_rgba(11,42,74,0.35)]"
             >
               Fluid Asset Streams
             </motion.h1>

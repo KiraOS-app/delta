@@ -1,23 +1,42 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import AppNavbar, { type Tab } from './AppNavbar';
+import AppNavbar, { tabs, type Tab } from './AppNavbar';
 import SwapCard from './SwapCard';
+import VaultPanel from './VaultPanel';
 import { useWallet } from './useWallet';
 
-const copy: Record<Exclude<Tab, 'Swap'>, { title: string; body: string }> = {
+const copy: Record<'Stake' | 'Portfolio', { title: string; body: string }> = {
   Stake: { title: 'Stake rUSD', body: 'Deposit rUSD into Smart Vaults and earn stable yield.' },
   Portfolio: { title: 'Portfolio', body: 'Your rUSD balance, staked positions and rewards.' },
 };
 
+// /app, /app/swap, /app/stake, /app/vault, /app/portfolio
+const tabFromPath = (): Tab => {
+  const seg = window.location.pathname.split('/')[2]?.toLowerCase();
+  return tabs.find((t) => t.toLowerCase() === seg) ?? 'Swap';
+};
+
 export default function AppPage() {
-  const [tab, setTab] = useState<Tab>('Swap');
+  const [tab, setTab] = useState<Tab>(tabFromPath);
   const wallet = useWallet();
+
+  useEffect(() => {
+    const onPop = () => setTab(tabFromPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const go = (t: Tab) => {
+    setTab(t);
+    const path = `/app/${t.toLowerCase()}`;
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+  };
 
   return (
     <main className="min-h-screen bg-[#EEF5FB]">
-      <AppNavbar tab={tab} onTab={setTab} wallet={wallet} />
+      <AppNavbar tab={tab} onTab={go} wallet={wallet} />
 
-      <section className="mx-auto max-w-[480px] px-3 pt-12 md:pt-20 pb-24">
+      <section className={`mx-auto px-3 pt-12 md:pt-20 pb-24 ${tab === 'Vault' ? 'max-w-[640px]' : 'max-w-[480px]'}`}>
         <motion.div
           key={tab}
           initial={{ opacity: 0, y: 16 }}
@@ -26,6 +45,8 @@ export default function AppPage() {
         >
           {tab === 'Swap' ? (
             <SwapCard wallet={wallet} />
+          ) : tab === 'Vault' ? (
+            <VaultPanel wallet={wallet} />
           ) : (
             <div className="rounded-[2rem] bg-white p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
               <h1 className="text-3xl tracking-[-0.02em] text-[#0B2A4A]">{copy[tab].title}</h1>

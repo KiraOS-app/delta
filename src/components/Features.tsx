@@ -23,7 +23,7 @@ export default function Features() {
           Architected for high-performance DeFi
         </h2>
         <motion.a
-          href="#"
+          href="/app/stake"
           whileHover={{ y: -3 }}
           animate={{ y: [0, -4, 0] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}

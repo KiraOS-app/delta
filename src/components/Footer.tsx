@@ -1,9 +1,15 @@
 import Logo from './Logo';
 
+const routes: Record<string, string> = {
+  'Swap USDC': '/app/swap',
+  'Stake rUSD': '/app/stake',
+  'Smart Vaults': '/app/vault',
+};
+
 const columns = [
   { title: 'Protocol', links: ['Swap USDC', 'Stake rUSD', 'Smart Vaults', 'Audits'] },
   { title: 'Developers', links: ['Documentation', 'SDK', 'GitHub', 'Bug Bounty'] },
-  { title: 'Community', links: ['Discord', 'X / Twitter', 'Governance', 'Blog'] },
+  { title: 'Community', links: ['X / Twitter', 'Governance', 'Blog'] },
 ];
 
 export default function Footer() {
@@ -26,7 +32,7 @@ export default function Footer() {
                 {col.links.map((l) => (
                   <li key={l}>
                     <a
-                      href="#"
+                      href={routes[l] ?? '#'}
                       className="text-sm text-[#4A6585]/70 transition-colors duration-300 hover:text-[#0B2A4A]"
                     >
                       {l}

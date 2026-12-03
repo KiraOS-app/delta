@@ -22,3 +22,41 @@ export const RATES: Record<'USDC' | 'RIVR', number | null> = {
 export const SWAP_FEE_BPS = 0; // e.g. 10 = 0.10%
 
 export const SWAP_ROUTER = ''; // swap contract address — empty = not deployed
+
+/**
+ * Smart Vaults shown on /app/vault. Edit freely; apy/tvl stay null until
+ * real numbers exist, and Deposit stays disabled while address is empty.
+ */
+export type Vault = {
+  id: string;
+  name: string;
+  asset: 'rUSD';
+  description: string;
+  risk: 'Low' | 'Medium' | 'High';
+  apy: number | null; // percent
+  tvl: number | null; // in rUSD
+  address: string;
+};
+
+export const VAULTS: Vault[] = [
+  {
+    id: 'core',
+    name: 'rUSD Core Vault',
+    asset: 'rUSD',
+    description: 'The base vault. Deposit rUSD and earn RIVER staking yield, withdraw any time.',
+    risk: 'Low',
+    apy: null,
+    tvl: null,
+    address: '',
+  },
+  {
+    id: 'boost',
+    name: 'rUSD Boost Vault',
+    asset: 'rUSD',
+    description: 'For longer holders: deposits stay in for a set period in exchange for a higher share of yield.',
+    risk: 'Medium',
+    apy: null,
+    tvl: null,
+    address: '',
+  },
+];
