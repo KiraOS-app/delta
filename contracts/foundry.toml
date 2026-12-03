@@ -13,5 +13,10 @@ remappings = ["@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/", 
 [fuzz]
 runs = 512
 
+[invariant]
+runs = 256
+depth = 60
+fail_on_revert = false
+
 [rpc_endpoints]
 elysium = "https://rpc.elysium.kinetiq.xyz"
