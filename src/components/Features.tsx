@@ -108,13 +108,13 @@ export default function Features() {
         >
           <h3 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#0B2A4A]">Elysium Native</h3>
           <div className="flex flex-1 items-center justify-center py-6">
-            <button
-              type="button"
-              aria-label="Explore Elysium"
+            <a
+              href="/ecosystem"
+              aria-label="Explore the NEREO ecosystem on Elysium"
               className="flex items-center justify-center w-20 h-20 rounded-full bg-[#E3EEF8] text-[#0B2A4A] transition-all duration-500 ease-out group-hover:scale-110 hover:bg-[#8EE8F0]"
             >
               <ArrowUpRight className="w-7 h-7" />
-            </button>
+            </a>
           </div>
           <p className="text-sm text-[#4A6585]">USDC in, nUSD staked — one flow on Elysium.</p>
         </motion.article>
