@@ -36,7 +36,7 @@ export default function CTA() {
             className="mt-10 flex flex-row flex-wrap items-center justify-center gap-3"
           >
             <a
-              href="#"
+              href="/app"
               className="group/btn flex items-center gap-3 rounded-full bg-white pl-6 pr-1.5 py-1.5 text-[#1E2A44] transition-all duration-300 hover:shadow-xl hover:shadow-black/10"
             >
               Launch App

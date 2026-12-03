@@ -1,0 +1,116 @@
+import { useState } from 'react';
+import { motion } from 'motion/react';
+import { ArrowLeft, Check, Loader2, LogOut, Wallet } from 'lucide-react';
+import { shortAddr, useWallet } from './useWallet';
+
+const tabs = ['Swap', 'Stake', 'Portfolio'] as const;
+export type Tab = (typeof tabs)[number];
+
+export default function AppNavbar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
+  const w = useWallet();
+  const [menu, setMenu] = useState(false);
+  const busy = w.step === 'connecting' || w.step === 'signing';
+
+  return (
+    <div className="sticky top-0 z-30 px-3 md:px-5 pt-3 md:pt-5">
+      <nav className="mx-auto max-w-[1536px] flex items-center justify-between gap-3 rounded-full bg-white/80 backdrop-blur-xl border border-[rgba(30,50,90,0.06)] pl-5 pr-2 py-2 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+        <a href="/" className="flex items-center gap-2 text-[#1E2A44]" aria-label="Back to home">
+          <ArrowLeft className="w-4 h-4 text-[#5E6470]" />
+          <span className="text-lg tracking-tight">RIVER</span>
+        </a>
+
+        <ul className="hidden sm:flex items-center gap-1 rounded-full bg-[#f0f0f0] p-1">
+          {tabs.map((t) => (
+            <li key={t}>
+              <button
+                type="button"
+                onClick={() => onTab(t)}
+                className={`relative rounded-full px-5 py-2 text-sm transition-colors ${
+                  tab === t ? 'text-[#1E2A44]' : 'text-[#5E6470] hover:text-[#1E2A44]'
+                }`}
+              >
+                {tab === t && (
+                  <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-white shadow-sm" />
+                )}
+                <span className="relative">{t}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="relative">
+          {w.step === 'verified' && w.address ? (
+            <button
+              type="button"
+              onClick={() => setMenu((m) => !m)}
+              className="flex items-center gap-2 rounded-full bg-[#1E3A8A] pl-4 pr-1.5 py-1.5 text-sm text-white"
+            >
+              {shortAddr(w.address)}
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20">
+                <Check className="w-4 h-4" />
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={w.connect}
+              disabled={busy}
+              className="flex items-center gap-2 rounded-full bg-[#1E3A8A] pl-4 pr-1.5 py-1.5 text-sm text-white transition-colors hover:bg-[#172E6E] disabled:opacity-80"
+            >
+              {w.step === 'connecting' ? 'Approve in wallet (1/2)' : w.step === 'signing' ? 'Sign to verify (2/2)' : 'Connect Wallet'}
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20">
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wallet className="w-4 h-4" />}
+              </span>
+            </button>
+          )}
+
+          {menu && w.address && (
+            <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-[rgba(30,50,90,0.08)] p-2 shadow-lg">
+              <p className="px-3 py-2 text-xs text-[#5E6470]">Verified wallet</p>
+              {w.wrongChain && (
+                <button
+                  type="button"
+                  onClick={w.switchToElysium}
+                  className="w-full text-left rounded-xl px-3 py-2 text-sm text-amber-700 hover:bg-amber-50"
+                >
+                  Switch to Elysium
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  w.disconnect();
+                  setMenu(false);
+                }}
+                className="w-full flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-[#1E2A44] hover:bg-[#f0f0f0]"
+              >
+                <LogOut className="w-4 h-4" /> Disconnect
+              </button>
+            </div>
+          )}
+        </div>
+      </nav>
+
+      {/* Mobile tabs */}
+      <ul className="sm:hidden mt-2 mx-auto flex justify-center gap-1 rounded-full bg-white/80 backdrop-blur-xl p-1 w-fit">
+        {tabs.map((t) => (
+          <li key={t}>
+            <button
+              type="button"
+              onClick={() => onTab(t)}
+              className={`rounded-full px-4 py-1.5 text-sm ${tab === t ? 'bg-[#f0f0f0] text-[#1E2A44]' : 'text-[#5E6470]'}`}
+            >
+              {t}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {(w.error || (w.step === 'verified' && w.wrongChain)) && (
+        <p className="mx-auto max-w-[1536px] mt-2 text-center text-sm text-[#5E6470]">
+          {w.error ?? 'Your wallet is not on Elysium. Open the wallet menu to switch.'}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -37,12 +37,12 @@ export default function Navbar() {
         ))}
       </ul>
 
-      {/* Book Demo */}
+      {/* Open App */}
       <a
-        href="#"
+        href="/app"
         className="group/btn flex items-center gap-3 rounded-full bg-[#1E3A8A] pl-5 pr-1.5 py-1.5 text-sm text-white transition-all duration-300 hover:bg-[#172E6E] hover:shadow-lg hover:shadow-[#1E3A8A]/20"
       >
-        Book Demo
+        Open App
         <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 transition-transform duration-300 group-hover/btn:rotate-45">
           <ArrowUpRight className="w-4 h-4" />
         </span>
