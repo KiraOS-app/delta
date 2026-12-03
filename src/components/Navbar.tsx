@@ -17,7 +17,7 @@ export default function Navbar() {
       className="relative w-full flex items-center justify-between px-6 md:px-10 pt-6 md:pt-8"
     >
       {/* Mobile logo */}
-      <span className="md:hidden text-xl tracking-tight text-[#1E2A44]">DELTA</span>
+      <span className="md:hidden text-xl tracking-tight text-[#1E2A44]">RIVER</span>
 
       {/* Desktop spacer keeps links centered */}
       <div className="hidden md:block w-[150px]" />

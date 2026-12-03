@@ -9,7 +9,7 @@ export default function Footer() {
     <footer className="w-full max-w-[1536px] mx-auto px-6 md:px-10 mt-6 md:mt-12">
       <div className="border-t border-[rgba(30,50,90,0.1)] py-12 md:py-16 flex flex-col md:flex-row justify-between gap-12">
         <div className="max-w-xs">
-          <span className="text-2xl tracking-tight text-[#1E2A44]">DELTA</span>
+          <span className="text-2xl tracking-tight text-[#1E2A44]">RIVER</span>
           <p className="mt-4 text-sm leading-relaxed text-[#5E6470]">
             Stablecoin staking on Elysium — swap USDC to rUSD, stake it, and keep your
             capital flowing.
@@ -38,7 +38,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-[rgba(30,50,90,0.06)] py-6 text-xs text-[#5E6470]/60">
-        © {new Date().getFullYear()} DELTA. All rights reserved.
+        © {new Date().getFullYear()} RIVER. All rights reserved.
       </div>
     </footer>
   );

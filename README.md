@@ -1,4 +1,4 @@
-# DELTA — DeFi Landing Page
+# RIVER — DeFi Landing Page
 
 React + Vite + Tailwind CSS v4 + Motion (`motion/react`) + Lucide React.
 
@@ -16,7 +16,7 @@ src/
   App.tsx                 <main> wrapper
   components/
     Hero.tsx              Full-screen video hero + staggered intro
-    Navbar.tsx            DELTA logo (mobile) / centered links + Book Demo
+    Navbar.tsx            RIVER logo (mobile) / centered links + Book Demo
     HeroBadge.tsx         "Fluid Staking" glass pill
     BottomLeftCard.tsx    5.2K Active Yielders + Join Discord
     BottomRightCorner.tsx Cut-out corner with inverted-curve SVGs
