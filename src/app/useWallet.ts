@@ -102,7 +102,24 @@ export function useWallet() {
       await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: ELYSIUM_CHAIN_ID }] });
       setWrongChain(false);
     } catch (e: any) {
-      if (e?.code === 4902) setError('Add the Elysium network (chain ID 99901) to your wallet first.');
+      if (e?.code === 4902) {
+        try {
+          await eth.request({
+            method: 'wallet_addEthereumChain',
+            params: [
+              {
+                chainId: ELYSIUM_CHAIN_ID,
+                chainName: 'Elysium',
+                nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 },
+                rpcUrls: ['https://rpc.elysium.kinetiq.xyz'],
+              },
+            ],
+          });
+          setWrongChain(false);
+        } catch {
+          setError('Add the Elysium network (chain ID 99901) to your wallet first.');
+        }
+      }
     }
   }, []);
 

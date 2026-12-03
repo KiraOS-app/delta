@@ -1,55 +1,387 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, Check, ChevronDown, Settings2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, CheckCircle2, ChevronDown, Loader2, Search, Settings2, X } from 'lucide-react';
 import { RATES, SWAP_FEE_BPS, SWAP_ROUTER, TOKENS } from './config';
 import type { Wallet } from './useWallet';
 import TokenIcon from './TokenIcon';
+import {
+  ZERO,
+  approveData,
+  balanceOf,
+  buildSwapTx,
+  fromUnits,
+  getPool,
+  listMontra,
+  needsApproval,
+  quoteExactIn,
+  searchMontra,
+  toUnits,
+  waitForTx,
+  type MontraToken,
+} from './montra';
 
-type FromToken = 'USDC' | 'NRO';
-const FROM: FromToken[] = ['USDC', 'NRO'];
-const SLIPPAGES = [0.1, 0.5, 1];
+/**
+ * Swap
+ * - Any Montra token <-> its pair (HYPE or KNTQ): live on-chain quote and a real
+ *   swap through Montra's LaunchRouter on Elysium.
+ * - USDC / NRO -> nUSD: NEREO route, preview until SWAP_ROUTER is set in config.
+ */
+type Tok = {
+  symbol: string;
+  name: string;
+  address: string; // ZERO for native HYPE
+  decimals: number;
+  image?: string | null;
+  priceUsd?: number | null;
+  quote?: { address: string; symbol: string; decimals: number } | null; // set for Montra tokens
+  nereo?: boolean; // nUSD / NRO (NEREO's own tokens)
+};
 
-const fmt = (n: number) =>
-  n.toLocaleString('en-US', { maximumFractionDigits: n < 1 ? 6 : 4 });
+const HYPE: Tok = { symbol: 'HYPE', name: 'Hyperliquid (native gas)', address: ZERO, decimals: 18 };
+const USDC: Tok = { symbol: 'USDC', name: TOKENS.USDC.name, address: TOKENS.USDC.address, decimals: 6 };
+const NUSD: Tok = { symbol: 'nUSD', name: TOKENS.nUSD.name, address: TOKENS.nUSD.address, decimals: 18, nereo: true };
+const NRO: Tok = { symbol: 'NRO', name: TOKENS.NRO.name, address: TOKENS.NRO.address, decimals: 18, nereo: true };
+const BASE: Tok[] = [HYPE, USDC, NUSD, NRO];
 
+const SLIPPAGES = [0.5, 1, 3, 5];
 
-export default function SwapCard({ wallet }: { wallet: Wallet }) {
-  const [from, setFrom] = useState<FromToken>('USDC');
-  const [amount, setAmount] = useState('');
-  const [pick, setPick] = useState(false);
-  const [settings, setSettings] = useState(false);
-  const [slippage, setSlippage] = useState(0.5);
-  const pickRef = useRef<HTMLDivElement>(null);
+const fromMontra = (m: MontraToken): Tok => ({
+  symbol: m.symbol,
+  name: m.name,
+  address: m.address.toLowerCase(),
+  decimals: 18,
+  image: m.imageUrl,
+  priceUsd: m.priceUsd ?? null,
+  quote: m.quote
+    ? { address: (m.quote.address || ZERO).toLowerCase(), symbol: m.quote.symbol, decimals: m.quote.decimals ?? 18 }
+    : { address: ZERO, symbol: 'HYPE', decimals: 18 },
+});
+
+const quoteTok = (t: Tok): Tok =>
+  t.quote!.address === ZERO
+    ? HYPE
+    : { symbol: t.quote!.symbol, name: t.quote!.symbol, address: t.quote!.address, decimals: t.quote!.decimals };
+
+const same = (a: Tok, b: Tok) => a.address === b.address && a.symbol === b.symbol;
+
+// ---------------------------------------------------------------------------
+function TokenPicker({
+  open,
+  onClose,
+  onPick,
+  exclude,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onPick: (t: Tok) => void;
+  exclude: Tok;
+}) {
+  const [q, setQ] = useState('');
+  const [list, setList] = useState<Tok[]>([]);
+  const [found, setFound] = useState<Tok[] | null>(null);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (pickRef.current && !pickRef.current.contains(e.target as Node)) setPick(false);
-    };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, []);
+    if (!open || list.length) return;
+    setLoading(true);
+    listMontra('trending', 1)
+      .then((r) => {
+        setList(r.tokens.map(fromMontra));
+        setPages(r.pages);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [open, list.length]);
 
-  const value = Number(amount);
-  const valid = amount !== '' && Number.isFinite(value) && value > 0;
-  const rate = RATES[from];
-  const fee = valid && rate ? value * rate * (SWAP_FEE_BPS / 10_000) : 0;
-  const out = valid && rate ? value * rate - fee : null;
-  const minOut = out !== null ? out * (1 - slippage / 100) : null;
+  useEffect(() => {
+    const s = q.trim();
+    if (s.length < 2) {
+      setFound(null);
+      return;
+    }
+    const t = setTimeout(() => {
+      searchMontra(s)
+        .then((r) => setFound(r.map(fromMontra)))
+        .catch(() => {
+          const low = s.toLowerCase();
+          setFound(list.filter((x) => x.symbol.toLowerCase().includes(low) || x.name.toLowerCase().includes(low)));
+        });
+    }, 300);
+    return () => clearTimeout(t);
+  }, [q, list]);
 
+  if (!open) return null;
+  const low = q.trim().toLowerCase();
+  const base = BASE.filter((t) => !same(t, exclude) && (!low || t.symbol.toLowerCase().includes(low) || t.name.toLowerCase().includes(low)));
+  const montra = (found ?? list).filter((t) => !same(t, exclude));
+
+  const Row = ({ t }: { t: Tok }) => (
+    <li>
+      <button
+        type="button"
+        onClick={() => {
+          onPick(t);
+          onClose();
+          setQ('');
+        }}
+        className="w-full flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left hover:bg-[#EEF5FB]"
+      >
+        <TokenIcon key={t.image ?? t.symbol} symbol={t.symbol} src={t.image} size="w-9 h-9" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[#0B2A4A] truncate">{t.symbol}</span>
+          <span className="block text-xs text-[#4A6585] truncate">
+            {t.name}
+            {t.quote ? ` · ${t.quote.symbol} pair` : ''}
+          </span>
+        </span>
+        {typeof t.priceUsd === 'number' && (
+          <span className="text-sm text-[#4A6585] whitespace-nowrap">
+            ${t.priceUsd < 1 ? t.priceUsd.toPrecision(3) : t.priceUsd.toFixed(2)}
+          </span>
+        )}
+      </button>
+    </li>
+  );
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B2A4A]/40 backdrop-blur-sm" onClick={onClose}>
+      <div
+        className="w-full sm:max-w-md max-h-[85vh] flex flex-col rounded-t-[2rem] sm:rounded-[2rem] bg-white p-4 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-2 pb-3">
+          <h2 className="text-lg text-[#0B2A4A]">Select a token</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-[#EEF5FB]">
+            <X className="w-5 h-5 text-[#4A6585]" />
+          </button>
+        </div>
+        <label className="flex items-center gap-2 rounded-full bg-[#EEF5FB] px-4 py-3">
+          <Search className="w-4 h-4 text-[#4A6585]" />
+          <input
+            autoFocus
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search name or symbol"
+            className="w-full min-w-0 bg-transparent text-[16px] text-[#0B2A4A] outline-none placeholder:text-[#4A6585]/60"
+          />
+        </label>
+        <div className="mt-3 overflow-y-auto overscroll-contain -mx-1 px-1">
+          {base.length > 0 && (
+            <>
+              <p className="px-3 pt-1 pb-1 text-xs text-[#4A6585]">NEREO & Elysium</p>
+              <ul>{base.map((t) => <Row key={t.symbol} t={t} />)}</ul>
+            </>
+          )}
+          <p className="px-3 pt-3 pb-1 text-xs text-[#4A6585]">Montra</p>
+          {loading && montra.length === 0 ? (
+            <p className="px-3 py-6 text-center text-sm text-[#4A6585]">
+              <Loader2 className="inline w-4 h-4 animate-spin mr-2" />
+              Loading tokens…
+            </p>
+          ) : (
+            <ul>{montra.map((t) => <Row key={t.address} t={t} />)}</ul>
+          )}
+          {!found && page < pages && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                setLoading(true);
+                listMontra('trending', page + 1)
+                  .then((r) => {
+                    setList((prev) => {
+                      const seen = new Set(prev.map((x) => x.address));
+                      return [...prev, ...r.tokens.map(fromMontra).filter((x) => !seen.has(x.address))];
+                    });
+                    setPage(page + 1);
+                    setPages(r.pages);
+                  })
+                  .finally(() => setLoading(false));
+              }}
+              className="mx-auto my-3 block rounded-full bg-[#EEF5FB] px-5 py-2 text-sm text-[#0B2A4A]"
+            >
+              {loading ? 'Loading…' : 'Load more'}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+export default function SwapCard({ wallet }: { wallet: Wallet }) {
+  const [pay, setPay] = useState<Tok>(USDC);
+  const [recv, setRecv] = useState<Tok>(NUSD);
+  const [amount, setAmount] = useState('');
+  const [picker, setPicker] = useState<'pay' | 'recv' | null>(null);
+  const [settings, setSettings] = useState(false);
+  const [slippage, setSlippage] = useState(1);
+  const [quote, setQuote] = useState<{ out: bigint; state: 'idle' | 'loading' | 'ok' | 'error'; msg?: string }>({
+    out: BigInt(0),
+    state: 'idle',
+  });
+  const [bal, setBal] = useState<bigint | null>(null);
+  const [run, setRun] = useState<{ state: 'idle' | 'working' | 'done' | 'error'; msg: string }>({ state: 'idle', msg: '' });
+  const qid = useRef(0);
+
+  // Which route serves this pair?
+  const route = useMemo(() => {
+    if (pay.quote && recv.address === pay.quote.address) return { kind: 'montra' as const, token: pay, buy: false };
+    if (recv.quote && pay.address === recv.quote.address) return { kind: 'montra' as const, token: recv, buy: true };
+    if (recv.symbol === 'nUSD' && (pay.symbol === 'USDC' || pay.symbol === 'NRO')) return { kind: 'nereo' as const };
+    return { kind: 'none' as const };
+  }, [pay, recv]);
+
+  // Keep every pick on a working route:
+  //  - a Montra token gets its pair (HYPE / KNTQ) on the other side
+  //  - nUSD is received for USDC or NRO
+  const pick = (side: 'pay' | 'recv', t: Tok) => {
+    const other = side === 'pay' ? recv : pay;
+    const setSide = side === 'pay' ? setPay : setRecv;
+    const setOther = side === 'pay' ? setRecv : setPay;
+    if (same(t, other)) {
+      setOther(side === 'pay' ? pay : recv); // picked the other side's token: flip
+      setSide(t);
+      return;
+    }
+    setSide(t);
+    const fits = (a: Tok, b: Tok) =>
+      (a.quote && b.address === a.quote.address) ||
+      (b.quote && a.address === b.quote.address) ||
+      (a.symbol === 'nUSD' && (b.symbol === 'USDC' || b.symbol === 'NRO')) ||
+      (b.symbol === 'nUSD' && (a.symbol === 'USDC' || a.symbol === 'NRO'));
+    if (fits(t, other)) return;
+    if (t.quote) setOther(quoteTok(t));
+    else if (t.symbol === 'nUSD') setOther(USDC);
+    else if (t.symbol === 'USDC' || t.symbol === 'NRO') setOther(NUSD);
+  };
+
+  const units = toUnits(amount, pay.decimals);
   const connected = wallet.step === 'verified' && !!wallet.address;
   const busy = wallet.step === 'connecting' || wallet.step === 'signing';
+
+  // Balance of the pay token
+  useEffect(() => {
+    setBal(null);
+    if (!connected || pay.nereo || !pay.address) return;
+    let alive = true;
+    balanceOf(pay.address, wallet.address!)
+      .then((b) => alive && setBal(b))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [connected, pay.address, pay.nereo, wallet.address, run.state]);
+
+  // Quote
+  useEffect(() => {
+    const id = ++qid.current;
+    if (!units) {
+      setQuote({ out: BigInt(0), state: 'idle' });
+      return;
+    }
+    if (route.kind === 'nereo') {
+      const rate = RATES[pay.symbol as 'USDC' | 'NRO'];
+      if (rate === null || rate === undefined) {
+        setQuote({ out: BigInt(0), state: 'error', msg: `${pay.symbol} price not available yet` });
+        return;
+      }
+      const v = Number(amount) * rate * (1 - SWAP_FEE_BPS / 10_000);
+      setQuote({ out: toUnits(v.toFixed(18).replace(/\.?0+$/, ''), recv.decimals) ?? BigInt(0), state: 'ok' });
+      return;
+    }
+    if (route.kind !== 'montra') {
+      setQuote({ out: BigInt(0), state: 'error', msg: 'No direct route for this pair' });
+      return;
+    }
+    setQuote((q) => ({ ...q, state: 'loading' }));
+    const t = setTimeout(async () => {
+      try {
+        const pool = await getPool(route.token.address);
+        const out = await quoteExactIn(pool, route.buy, units);
+        if (id === qid.current) setQuote({ out, state: 'ok' });
+      } catch {
+        if (id === qid.current) setQuote({ out: BigInt(0), state: 'error', msg: 'Could not get a quote from Montra' });
+      }
+    }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [units?.toString(), route, pay.symbol, recv.decimals]);
+
+  const minOut = (quote.out * BigInt(Math.round((100 - slippage) * 100))) / BigInt(10_000);
+
+  async function execute() {
+    const eth = window.ethereum;
+    if (!eth || !units || route.kind !== 'montra' || !wallet.address) return;
+    try {
+      const pool = await getPool(route.token.address);
+      const fresh = await quoteExactIn(pool, route.buy, units);
+      const min = (fresh * BigInt(Math.round((100 - slippage) * 100))) / BigInt(10_000);
+
+      const spender = await needsApproval(pay.address, wallet.address, units);
+      if (spender) {
+        setRun({ state: 'working', msg: `Approve ${pay.symbol} in wallet…` });
+        const h = (await eth.request({
+          method: 'eth_sendTransaction',
+          params: [{ from: wallet.address, to: pay.address, data: approveData(spender, units) }],
+        })) as string;
+        setRun({ state: 'working', msg: 'Waiting for approval…' });
+        await waitForTx(h);
+      }
+
+      setRun({ state: 'working', msg: 'Confirm swap in wallet…' });
+      const tx = await buildSwapTx(pool, route.buy, units, min, wallet.address, pay.address === ZERO);
+      const hash = (await eth.request({
+        method: 'eth_sendTransaction',
+        params: [{ from: wallet.address, ...tx }],
+      })) as string;
+      setRun({ state: 'working', msg: 'Swapping…' });
+      await waitForTx(hash);
+      setRun({ state: 'done', msg: `Swapped ${amount} ${pay.symbol} for ${fromUnits(fresh, recv.decimals)} ${recv.symbol}.` });
+      setAmount('');
+    } catch (e: any) {
+      setRun({ state: 'error', msg: e?.code === 4001 ? 'Request rejected in wallet.' : e?.message ?? 'Swap failed.' });
+    }
+  }
 
   let cta: { label: string; disabled: boolean; onClick?: () => void };
   if (!connected) cta = { label: busy ? 'Verify in wallet…' : 'Connect Wallet', disabled: busy, onClick: wallet.connect };
   else if (wallet.wrongChain) cta = { label: 'Switch to Elysium', disabled: false, onClick: wallet.switchToElysium };
-  else if (!valid) cta = { label: 'Enter an amount', disabled: true };
-  else if (rate === null) cta = { label: `${from} price not available yet`, disabled: true };
-  else if (!SWAP_ROUTER) cta = { label: 'Swap opens at launch', disabled: true };
-  else cta = { label: `Swap ${from} → nUSD`, disabled: false };
+  else if (!units) cta = { label: 'Enter an amount', disabled: true };
+  else if (bal !== null && units > bal) cta = { label: `Not enough ${pay.symbol}`, disabled: true };
+  else if (run.state === 'working') cta = { label: run.msg, disabled: true };
+  else if (route.kind === 'none') cta = { label: 'No route for this pair', disabled: true };
+  else if (route.kind === 'nereo') cta = SWAP_ROUTER ? { label: 'Swap', disabled: false } : { label: 'nUSD swap opens at launch', disabled: true };
+  else if (quote.state === 'loading') cta = { label: 'Getting quote…', disabled: true };
+  else if (quote.state !== 'ok') cta = { label: quote.msg ?? 'No quote', disabled: true };
+  else cta = { label: `Swap ${pay.symbol} → ${recv.symbol}`, disabled: false, onClick: execute };
+
+  const Chip = ({ t, side }: { t: Tok; side: 'pay' | 'recv' }) => (
+    <button
+      type="button"
+      onClick={() => setPicker(side)}
+      className="shrink-0 flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm hover:shadow whitespace-nowrap max-w-[11rem]"
+    >
+      <TokenIcon key={t.image ?? t.symbol} symbol={t.symbol} src={t.image} />
+      <span className="truncate">{t.symbol}</span>
+      <ChevronDown className="w-4 h-4 text-[#4A6585] shrink-0" />
+    </button>
+  );
+
+  const outText = quote.state === 'ok' && quote.out > BigInt(0) ? fromUnits(quote.out, recv.decimals) : '0.00';
+  const rateText =
+    quote.state === 'ok' && units && quote.out > BigInt(0)
+      ? `1 ${pay.symbol} ≈ ${(
+          Number(fromUnits(quote.out, recv.decimals, 12).replace(/,/g, '')) / Number(amount)
+        ).toLocaleString('en-US', { maximumSignificantDigits: 6 })} ${recv.symbol}`
+      : '—';
 
   return (
     <div className="rounded-[2rem] bg-white p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
       <div className="flex items-center justify-between px-4 pt-3 pb-4">
-        <h1 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">Swap to nUSD</h1>
+        <h1 className="text-2xl tracking-[-0.02em] text-[#0B2A4A]">Swap</h1>
         <button
           type="button"
           onClick={() => setSettings((v) => !v)}
@@ -61,7 +393,7 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
       </div>
 
       {settings && (
-        <div className="mx-1 mb-3 flex items-center justify-between rounded-2xl bg-[#EEF5FB] px-4 py-3 text-sm">
+        <div className="mx-1 mb-3 flex items-center justify-between gap-2 rounded-2xl bg-[#EEF5FB] px-4 py-3 text-sm">
           <span className="text-[#4A6585]">Max slippage</span>
           <div className="flex gap-1">
             {SLIPPAGES.map((s) => (
@@ -78,11 +410,18 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
         </div>
       )}
 
-      {/* From */}
+      {/* Pay */}
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
         <div className="flex items-center justify-between text-sm text-[#4A6585]">
           <span>You pay</span>
-          <span>Balance: —</span>
+          <span className="flex items-center gap-2">
+            Balance: {bal !== null ? fromUnits(bal, pay.decimals, 4) : '—'}
+            {bal !== null && bal > BigInt(0) && pay.address !== ZERO && (
+              <button type="button" onClick={() => setAmount(fromUnits(bal, pay.decimals, pay.decimals).replace(/,/g, ''))} className="rounded-full bg-white px-2 py-0.5 text-xs text-[#0B2A4A]">
+                Max
+              </button>
+            )}
+          </span>
         </div>
         <div className="mt-3 flex items-center gap-3">
           <input
@@ -94,82 +433,54 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
               if (/^\d*\.?\d*$/.test(v)) setAmount(v);
             }}
             className="w-full min-w-0 bg-transparent text-3xl md:text-4xl text-[#0B2A4A] outline-none placeholder:text-[#4A6585]/40"
-            aria-label={`Amount of ${from}`}
+            aria-label={`Amount of ${pay.symbol}`}
           />
-          <div className="relative shrink-0" ref={pickRef}>
-            <button
-              type="button"
-              onClick={() => setPick((p) => !p)}
-              className="flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm hover:shadow whitespace-nowrap"
-            >
-              <TokenIcon symbol={from} />
-              {from}
-              <ChevronDown className="w-4 h-4 text-[#4A6585]" />
-            </button>
-            {pick && (
-              <ul className="absolute right-0 z-10 mt-2 w-60 rounded-2xl bg-white p-2 shadow-lg border border-[rgba(11,42,74,0.08)]">
-                {FROM.map((t) => (
-                  <li key={t}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFrom(t);
-                        setPick(false);
-                      }}
-                      className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-[#EEF5FB]"
-                    >
-                      <TokenIcon symbol={t} />
-                      <span className="flex-1">
-                        <span className="block text-sm text-[#0B2A4A]">{t}</span>
-                        <span className="block text-xs text-[#4A6585]">{TOKENS[t].name}</span>
-                      </span>
-                      {from === t && <Check className="w-4 h-4 text-[#0E6BC2]" />}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <Chip t={pay} side="pay" />
         </div>
       </div>
 
       <div className="relative h-2">
-        <div className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-xl bg-white border-4 border-white shadow-sm text-[#0E6BC2]">
+        <button
+          type="button"
+          aria-label="Flip tokens"
+          onClick={() => {
+            setPay(recv);
+            setRecv(pay);
+          }}
+          className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-xl bg-white border-4 border-white shadow-sm text-[#0B2A4A] hover:rotate-180 transition-transform"
+        >
           <ArrowDown className="w-4 h-4" />
-        </div>
+        </button>
       </div>
 
-      {/* To */}
+      {/* Receive */}
       <div className="rounded-[1.5rem] bg-[#EEF5FB] p-5">
         <div className="flex items-center justify-between text-sm text-[#4A6585]">
           <span>You receive</span>
-          <span>Balance: —</span>
+          {route.kind === 'montra' && <span>via Montra</span>}
         </div>
         <div className="mt-3 flex items-center gap-3">
-          <span className={`w-full text-3xl md:text-4xl truncate ${out !== null ? 'text-[#0B2A4A]' : 'text-[#4A6585]/40'}`}>
-            {out !== null ? fmt(out) : '0.00'}
+          <span className={`w-full min-w-0 text-3xl md:text-4xl truncate ${outText !== '0.00' ? 'text-[#0B2A4A]' : 'text-[#4A6585]/40'}`}>
+            {quote.state === 'loading' ? <Loader2 className="w-7 h-7 animate-spin text-[#4A6585]" /> : outText}
           </span>
-          <span className="shrink-0 flex items-center gap-2 rounded-full bg-white pl-1.5 pr-3 py-1.5 text-[#0B2A4A] shadow-sm whitespace-nowrap">
-            <TokenIcon symbol="nUSD" />
-            nUSD
-          </span>
+          <Chip t={recv} side="recv" />
         </div>
       </div>
 
-      {/* Details */}
       <dl className="px-4 py-4 space-y-2 text-sm">
-        <div className="flex justify-between">
+        <div className="flex justify-between gap-4">
           <dt className="text-[#4A6585]">Rate</dt>
-          <dd className="text-[#0B2A4A]">{rate ? `1 ${from} = ${fmt(rate)} nUSD` : 'Not available yet'}</dd>
+          <dd className="text-[#0B2A4A] text-right">{rateText}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-[#4A6585]">Fee</dt>
-          <dd className="text-[#0B2A4A]">{SWAP_FEE_BPS / 100}%{fee > 0 ? ` · ${fmt(fee)} nUSD` : ''}</dd>
+          <dt className="text-[#4A6585]">Slippage</dt>
+          <dd className="text-[#0B2A4A]">{slippage}%</dd>
         </div>
-        <div className="flex justify-between">
+        <div className="flex justify-between gap-4">
           <dt className="text-[#4A6585]">Minimum received</dt>
-          <dd className="text-[#0B2A4A]">{minOut !== null ? `${fmt(minOut)} nUSD` : '—'}</dd>
+          <dd className="text-[#0B2A4A] text-right">{quote.state === 'ok' && units ? `${fromUnits(minOut, recv.decimals)} ${recv.symbol}` : '—'}</dd>
         </div>
+        {route.kind === 'none' && units && <p className="pt-1 text-[#4A6585]">Montra tokens trade against their pair (HYPE or KNTQ). Pick that as the other side.</p>}
       </dl>
 
       <button
@@ -178,8 +489,28 @@ export default function SwapCard({ wallet }: { wallet: Wallet }) {
         onClick={cta.onClick}
         className="w-full rounded-full bg-[#8EE8F0] py-4 text-[#0B2A4A] transition-colors hover:bg-[#6FDCE8] disabled:bg-[#EEF5FB] disabled:text-[#4A6585] disabled:cursor-not-allowed"
       >
-        {cta.label}
+        {run.state === 'working' ? (
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            {run.msg}
+          </span>
+        ) : (
+          cta.label
+        )}
       </button>
+      {run.state === 'done' && (
+        <p className="mt-3 flex items-center justify-center gap-2 text-sm text-emerald-700">
+          <CheckCircle2 className="w-4 h-4" /> {run.msg}
+        </p>
+      )}
+      {run.state === 'error' && <p className="mt-3 text-center text-sm text-rose-600">{run.msg}</p>}
+
+      <TokenPicker
+        open={picker !== null}
+        onClose={() => setPicker(null)}
+        exclude={picker === 'pay' ? recv : pay}
+        onPick={(t) => picker && pick(picker, t)}
+      />
     </div>
   );
 }

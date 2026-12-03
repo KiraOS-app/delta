@@ -15,11 +15,20 @@ const FALLBACK: Record<string, { bg: string; label: string }> = {
   nUSD: { bg: 'bg-linear-to-br from-[#0E6BC2] to-[#3FC6EA]', label: 'n$' },
   USDC: { bg: 'bg-[#2775CA]', label: '$' },
   NRO: { bg: 'bg-[#D4A64A]', label: 'N' },
+  HYPE: { bg: 'bg-[#0B2A4A]', label: 'H' },
 };
 
-export default function TokenIcon({ symbol, size = 'w-7 h-7' }: { symbol: string; size?: string }) {
+export default function TokenIcon({
+  symbol,
+  size = 'w-7 h-7',
+  src: custom,
+}: {
+  symbol: string;
+  size?: string;
+  src?: string | null;
+}) {
   const [broken, setBroken] = useState(false);
-  const src = ICONS[symbol];
+  const src = custom || ICONS[symbol];
   if (src && !broken) {
     return (
       <img
