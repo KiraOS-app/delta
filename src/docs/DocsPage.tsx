@@ -489,29 +489,36 @@ const sections: Section[] = [
   },
 ];
 
-export default function DocsPage() {
-  const [active, setActive] = useState(sections[0].id);
+const idFromHash = () => {
+  const h = window.location.hash.slice(1);
+  return sections.some((s) => s.id === h) ? h : sections[0].id;
+};
 
+export default function DocsPage() {
+  const [active, setActive] = useState(idFromHash);
+
+  // Each section is its own page: /docs#staking shows only Staking.
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-30% 0px -60% 0px' },
-    );
-    sections.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
+    const onHash = () => {
+      setActive(idFromHash());
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // Keep the active chip visible in the phone chip row by scrolling only that
-  // row sideways (scrollIntoView would also move the page and fight the reader).
+  // Keep the active chip visible in the phone chip row by scrolling only that row sideways.
   useEffect(() => {
     const row = document.getElementById('doc-chips');
     const chip = row?.querySelector<HTMLElement>(`[data-doc="${active}"]`);
     if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
     row.scrollTo({ left: chip.offsetLeft - row.clientWidth / 2 + chip.clientWidth / 2, behavior: 'smooth' });
   }, [active]);
+
+  const i = sections.findIndex((s) => s.id === active);
+  const cur = sections[i];
+  const prev = sections[i - 1];
+  const next = sections[i + 1];
 
   return (
     <main className="min-h-screen bg-[#EEF5FB]">
@@ -554,16 +561,32 @@ export default function DocsPage() {
           </ul>
         </aside>
 
-        {/* Content */}
+        {/* Content: one section per page */}
         <article className="min-w-0 rounded-[1.5rem] md:rounded-[2rem] bg-white p-5 sm:p-6 md:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] break-words">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl leading-tight tracking-[-0.03em] text-[#0B2A4A]">NEREO Documentation</h1>
-          <p className="mt-3 text-[#4A6585]">Everything you need to swap, stake and earn with nUSD on Elysium.</p>
-          {sections.map((s) => (
-            <section key={s.id} id={s.id} className="scroll-mt-36 md:scroll-mt-28 pt-10 md:pt-12">
-              <h2 className="text-2xl md:text-3xl tracking-[-0.02em] text-[#0B2A4A]">{s.title}</h2>
-              {s.body}
-            </section>
-          ))}
+          <p className="text-sm text-[#4A6585]">NEREO Docs</p>
+          <section key={cur.id} id={cur.id}>
+            <h1 className="mt-2 text-3xl sm:text-4xl md:text-5xl leading-tight tracking-[-0.03em] text-[#0B2A4A]">{cur.title}</h1>
+            {cur.body}
+          </section>
+
+          <nav className="mt-12 pt-6 border-t border-[rgba(11,42,74,0.08)] grid grid-cols-2 gap-3">
+            {prev ? (
+              <a href={`#${prev.id}`} className="rounded-2xl bg-[#EEF5FB] px-4 py-3 hover:bg-[#E2EEF8]">
+                <span className="block text-xs text-[#4A6585]">← Previous</span>
+                <span className="block text-[#0B2A4A]">{prev.title}</span>
+              </a>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <a href={`#${next.id}`} className="rounded-2xl bg-[#EEF5FB] px-4 py-3 text-right hover:bg-[#E2EEF8]">
+                <span className="block text-xs text-[#4A6585]">Next →</span>
+                <span className="block text-[#0B2A4A]">{next.title}</span>
+              </a>
+            ) : (
+              <span />
+            )}
+          </nav>
         </article>
       </div>
     </main>
