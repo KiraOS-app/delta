@@ -9,7 +9,7 @@ export type TokenSymbol = 'USDC' | 'NEREO' | 'nUSD';
 
 export const TOKENS: Record<TokenSymbol, { name: string; address: string; decimals: number }> = {
   USDC: { name: 'USD Coin (Elysium)', address: '0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65', decimals: 6 },
-  NEREO: { name: 'NEREO token', address: '', decimals: 18 },
+  NEREO: { name: 'Nereo', address: '0xb6048e38c902d4c005756a7b85521fa8f6660a00', decimals: 18 }, // Montra token
   nUSD: { name: 'NEREO USD', address: '0xb3f9c2ee8387aee6046a32f8d46770135bb85b13', decimals: 18 },
 };
 

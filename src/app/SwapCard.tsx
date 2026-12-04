@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, CheckCircle2, ChevronDown, Loader2, Search, Settings2, X } from 'lucide-react';
-import { RATES, SWAP_FEE_BPS, SWAP_ROUTER, TOKENS } from './config';
+import { SWAP_ROUTER, TOKENS } from './config';
 import { getProvider, type Wallet } from './useWallet';
 import TokenIcon from './TokenIcon';
 import { explorerTx } from './relayChains';
@@ -28,7 +28,7 @@ import {
  * - Any Montra token <-> its pair (HYPE or KNTQ): live on-chain quote and a real
  *   swap through Montra's LaunchRouter on Elysium.
  * - USDC <-> nUSD: NUSDMinter on Elysium (mint 1:1 / redeem 1:1, live preview from the contract).
- * - NEREO -> nUSD: preview until NEREO has a price.
+ * - $NEREO trades like any Montra token, against its pool pair.
  */
 type Tok = {
   symbol: string;
@@ -44,9 +44,8 @@ type Tok = {
 const HYPE: Tok = { symbol: 'HYPE', name: 'Hyperliquid (native gas)', address: ZERO, decimals: 18 };
 const USDC: Tok = { symbol: 'USDC', name: TOKENS.USDC.name, address: TOKENS.USDC.address, decimals: 6 };
 const NUSD: Tok = { symbol: 'nUSD', name: TOKENS.nUSD.name, address: TOKENS.nUSD.address, decimals: 18 };
-const NEREO: Tok = { symbol: 'NEREO', name: TOKENS.NEREO.name, address: TOKENS.NEREO.address, decimals: 18, nereo: true };
 const KNTQ: Tok = { symbol: 'KNTQ', name: 'Kinetiq', address: KNTQ_ADDRESS, decimals: 18 };
-const BASE: Tok[] = [HYPE, USDC, NUSD, NEREO, KNTQ];
+const BASE: Tok[] = [HYPE, USDC, NUSD, KNTQ];
 const USDC_USD = 1; // USDC is priced at $1; nUSD follows USDC
 
 const SLIPPAGES = [0.5, 1, 3, 5];
@@ -285,13 +284,12 @@ export default function SwapCard({
     if (recv.quote && pay.address === recv.quote.address) return { kind: 'montra' as const, token: recv, buy: true };
     if (recv.symbol === 'nUSD' && pay.symbol === 'USDC') return { kind: 'nusd' as const, mint: true };
     if (pay.symbol === 'nUSD' && recv.symbol === 'USDC') return { kind: 'nusd' as const, mint: false };
-    if (recv.symbol === 'nUSD' && pay.symbol === 'NEREO') return { kind: 'nereo' as const };
     return { kind: 'none' as const };
   }, [pay, recv]);
 
   // Keep every pick on a working route:
   //  - a Montra token gets its pair (HYPE / KNTQ) on the other side
-  //  - nUSD is received for USDC or NEREO
+  //  - nUSD pairs with USDC
   const pick = (side: 'pay' | 'recv', t: Tok) => {
     const other = side === 'pay' ? recv : pay;
     const setSide = side === 'pay' ? setPay : setRecv;
@@ -305,12 +303,12 @@ export default function SwapCard({
     const fits = (a: Tok, b: Tok) =>
       (a.quote && b.address === a.quote.address) ||
       (b.quote && a.address === b.quote.address) ||
-      (a.symbol === 'nUSD' && (b.symbol === 'USDC' || b.symbol === 'NEREO')) ||
-      (b.symbol === 'nUSD' && (a.symbol === 'USDC' || a.symbol === 'NEREO'));
+      (a.symbol === 'nUSD' && b.symbol === 'USDC') ||
+      (b.symbol === 'nUSD' && a.symbol === 'USDC');
     if (fits(t, other)) return;
     if (t.quote) setOther(quoteTok(t));
     else if (t.symbol === 'nUSD') setOther(USDC);
-    else if (t.symbol === 'USDC' || t.symbol === 'NEREO') setOther(NUSD);
+    else if (t.symbol === 'USDC') setOther(NUSD);
   };
 
   const units = toUnits(amount, pay.decimals);
@@ -348,16 +346,6 @@ export default function SwapCard({
         }
       }, 250);
       return () => clearTimeout(t);
-    }
-    if (route.kind === 'nereo') {
-      const rate = RATES[pay.symbol as 'USDC' | 'NEREO'];
-      if (rate === null || rate === undefined) {
-        setQuote({ out: BigInt(0), state: 'error', msg: `${pay.symbol} price not available yet` });
-        return;
-      }
-      const v = Number(amount) * rate * (1 - SWAP_FEE_BPS / 10_000);
-      setQuote({ out: toUnits(v.toFixed(18).replace(/\.?0+$/, ''), recv.decimals) ?? BigInt(0), state: 'ok' });
-      return;
     }
     if (route.kind !== 'montra') {
       setQuote({ out: BigInt(0), state: 'error', msg: 'No direct route for this pair' });
@@ -459,7 +447,6 @@ export default function SwapCard({
   else if (bal !== null && units > bal) cta = { label: `Not enough ${pay.symbol}`, disabled: true };
   else if (run.state === 'working') cta = { label: run.msg, disabled: true };
   else if (route.kind === 'none') cta = { label: 'No route for this pair', disabled: true };
-  else if (route.kind === 'nereo') cta = { label: '$NEREO → nUSD opens soon', disabled: true };
   else if (quote.state === 'loading') cta = { label: 'Getting quote…', disabled: true };
   else if (quote.state !== 'ok') cta = { label: quote.msg ?? 'No quote', disabled: true };
   else cta = { label: `Swap ${pay.symbol} → ${recv.symbol}`, disabled: false, onClick: route.kind === 'nusd' ? executeNusd : execute };

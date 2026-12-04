@@ -13,7 +13,7 @@ const POSTS = [
       'NEREO is a stablecoin staking protocol built on Elysium, the Hyperliquid-native layer 2.',
       'The idea is simple. You bring USDC, swap it into nUSD — the NEREO dollar — and put it to work by staking it or depositing it into a Smart Vault. Stakes run for a fixed term at a fixed rate, so you know what you will earn before you confirm.',
       'The NEREO app already lets you browse Elysium tokens, trade them, and bridge funds in from other chains. nUSD and fixed-rate staking are now live on Elysium.',
-      '$NEREO is the protocol token. It is not live yet; it will be stakeable and used to govern the protocol once governance opens.',
+      '$NEREO is the protocol token, live on Elysium and trading on Montra. $NEREO staking and governance come next.',
       'Follow @nereofi on X for launch news and contract addresses. Only trust addresses published in the NEREO Docs.',
     ],
   },
