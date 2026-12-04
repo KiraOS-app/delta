@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import TokenIcon from './TokenIcon';
+import OfficialBadge from './OfficialBadge';
 
 /**
  * /app/token/{address} — chart and stats for one Montra token, all from
@@ -213,7 +214,7 @@ export default function TokenPage({
               <div className="flex items-center gap-3 min-w-0">
                 <TokenIcon key={card.imageUrl ?? card.symbol} symbol={card.symbol} src={card.imageUrl} size="w-11 h-11" />
                 <div className="min-w-0">
-                  <h1 className="text-xl text-[#0B2A4A] truncate">{card.symbol}</h1>
+                  <h1 className="flex items-center gap-1.5 text-xl text-[#0B2A4A] min-w-0"><span className="truncate">{card.symbol}</span><OfficialBadge address={card.address} className="w-5 h-5" /></h1>
                   <p className="text-sm text-[#4A6585] truncate">
                     {card.name}
                     {card.quote?.symbol ? ` · ${card.quote.symbol} pair` : ''}

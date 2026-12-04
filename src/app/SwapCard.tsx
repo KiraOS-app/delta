@@ -5,6 +5,7 @@ import { getProvider, type Wallet } from './useWallet';
 import TokenIcon from './TokenIcon';
 import { explorerTx } from './relayChains';
 import { allowance, mintData, previewMint, previewRedeem, redeemData } from './nusd';
+import OfficialBadge from './OfficialBadge';
 import {
   ZERO,
   KNTQ_ADDRESS,
@@ -150,7 +151,7 @@ function TokenPicker({
       >
         <TokenIcon key={t.image ?? t.symbol} symbol={t.symbol} src={t.image} size="w-9 h-9" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[#0B2A4A] truncate">{t.symbol}</span>
+          <span className="flex items-center gap-1.5 text-[#0B2A4A] min-w-0"><span className="truncate">{t.symbol}</span><OfficialBadge address={t.address} /></span>
           <span className="block text-xs text-[#4A6585] truncate">
             {t.name}
             {t.quote ? ` · ${t.quote.symbol} pair` : ''}
@@ -459,6 +460,7 @@ export default function SwapCard({
     >
       <TokenIcon key={t.image ?? t.symbol} symbol={t.symbol} src={t.image} />
       <span className="truncate">{t.symbol}</span>
+      <OfficialBadge address={t.address} />
       <ChevronDown className="w-4 h-4 text-[#4A6585] shrink-0" />
     </button>
   );

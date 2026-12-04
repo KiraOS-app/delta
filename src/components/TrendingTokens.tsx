@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import TokenIcon from '../app/TokenIcon';
 import { listMontra, type MontraToken } from '../app/montra';
+import OfficialBadge from '../app/OfficialBadge';
 
 /** Top 7 trending Elysium tokens (Montra), linking to their chart in the app. */
 const price = (n: number) =>
@@ -45,6 +46,7 @@ export default function TrendingTokens() {
               <div className="flex items-center gap-2 min-w-0">
                 <TokenIcon key={t.imageUrl ?? t.symbol} symbol={t.symbol} src={t.imageUrl} size="w-8 h-8" />
                 <span className="text-[#0B2A4A] truncate">{t.symbol}</span>
+                <OfficialBadge address={t.address} />
               </div>
               <p className="mt-3 text-[#0B2A4A] whitespace-nowrap">{typeof t.priceUsd === 'number' ? price(t.priceUsd) : '—'}</p>
               <p

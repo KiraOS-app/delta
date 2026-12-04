@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw, Search } from 'lucide-react';
+import OfficialBadge from './OfficialBadge';
 
 /**
  * Market = every token on Montra (Elysium launchpad), straight from Montra's
@@ -269,6 +270,7 @@ export default function MarketPanel({ onOpen }: { onOpen?: (address: string) => 
                   <div className="min-w-0">
                     <span className="flex items-center gap-1.5 text-[#0B2A4A] min-w-0">
                       <span className="truncate">{t.symbol}</span>
+                      <OfficialBadge address={t.address} />
                       {t.graduation?.stage === 'graduated' && (
                         <span className="shrink-0 rounded-full bg-[#8EE8F0]/40 px-1.5 py-0.5 text-[10px] text-[#0B2A4A]">
                           Graduated

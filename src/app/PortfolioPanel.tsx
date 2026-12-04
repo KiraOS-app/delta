@@ -4,6 +4,7 @@ import TokenIcon from './TokenIcon';
 import { ZERO, KNTQ_ADDRESS, balanceOf, fromUnits, getQuotePrices } from './montra';
 import { TOKENS } from './config';
 import type { Wallet } from './useWallet';
+import OfficialBadge from './OfficialBadge';
 
 /**
  * Portfolio: the connected wallet's balances on Elysium.
@@ -121,7 +122,7 @@ export default function PortfolioPanel({ wallet, onOpen }: { wallet: Wallet; onO
           >
             <TokenIcon key={r.image ?? r.symbol} symbol={r.symbol} src={r.image} size="w-9 h-9" />
             <span className="min-w-0 flex-1">
-              <span className="block text-[#0B2A4A] truncate">{r.symbol}</span>
+              <span className="flex items-center gap-1.5 text-[#0B2A4A] min-w-0"><span className="truncate">{r.symbol}</span><OfficialBadge address={r.address} /></span>
               <span className="block text-xs text-[#4A6585] truncate">{r.name}</span>
             </span>
             <span className="text-right">
