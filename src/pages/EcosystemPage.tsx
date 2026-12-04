@@ -13,7 +13,7 @@ const PRODUCTS = [
 
 const TOKENS = [
   { symbol: 'nUSD', text: 'The NEREO dollar, backed 1:1 by USDC.', live: true },
-  { symbol: 'NEREO', text: 'The protocol token, used for staking and governance.', live: false },
+  { symbol: 'NEREO', text: 'The protocol token, live and trading on Montra. Staking and governance come next.', live: true },
 ];
 
 export default function EcosystemPage() {
